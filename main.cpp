@@ -1,0 +1,207 @@
+#include <iostream>
+#include <vector>
+#include <memory>
+
+using namespace std;
+const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
+const char possiblePips[13] = {'A','2', '3','4','5','6','7','8','9','T','J','Q','K'};
+
+class Card{
+  public:
+    char suit_;
+    char pip_;
+    Card(char suit, char pip);
+};
+
+Card::Card(char suit, char pip):suit_(suit), pip_(pip){}
+
+
+class Deck{
+    // static constexpr char possibleSuits_[4] = {'D', 'C', 'H', 'S'};
+    
+    public:
+        vector<Card> cards_;
+        Deck();
+        void shuffle();
+    
+};
+
+Deck::Deck(){
+    for (int i = 0; i<4; i++){
+        char suit = possibleSuits[i];
+        for (int j=0; j< 13; j++){
+            char pip = possiblePips[j];
+            auto c = std::make_shared<Card>(suit, pip);
+        }
+    }
+}
+
+
+
+class Player
+{
+  public:
+    string name = "Player1";
+    vector<Card> cards;
+    int wallet = 100;;
+    int bet;
+    int trips;
+
+    Player()
+    {
+      cout << "Insert bet: ";
+      cin >> bet;
+      cout << "Insert trips (optional, 0 for no trips): ";
+      cin >> trips;
+      
+      cout << "Starting game with bet and ante: " << bet << " and trips: " << trips;
+    }
+    
+};
+
+enum RoundState
+{
+  NONE = 0,
+  PREDEAL = 1,
+  DEAL = 2,
+  FLOP = 3,
+  TURN_AND_RIVER = 4,
+  SHOWDOWN = 5,
+  COMPLETE = 6
+};
+
+const RoundState rounds[6] {PREDEAL, DEAL, FLOP, TURN_AND_RIVER, SHOWDOWN, COMPLETE};
+
+class Round{
+  public:
+    int curStateIdx = 0;
+    RoundState currentState;
+    void go();
+    Round();
+};
+
+Round::Round(){
+  // always start in predeal state
+  currentState = PREDEAL;
+
+}
+
+void Round::go(){
+  cout<<"starting round with state " << currentState<<endl;
+  // goal is to keep track of rounds current state
+  // depending on current state, we perform an action
+  // 1. state PREDEAL -> no cards are dealt yet
+
+  // 1. PREDEAL -> PROMPT users to input their ante, blind, and Trips values
+  // 1. cycle through player array vector, and wait for input for all players
+  // for (auto player : players)
+  // {
+  //   cout<< player.name << "enter ante amount" >> x""
+  //    player.x = x; 
+  //    player.y = y;
+  //    
+  // }
+  // 1. once all players have input their predeal values go to next stage
+  
+  // 2. stage DEAL
+  // 2. shuffle deck
+  // 2. iterate through player array and pop off a card from the deck
+  // 2. player->cards.pushback(*card)
+  // 2. after all players have cards, prompt each player to enter bet
+  // 2. bet in this round (DEAL) can be 4x or 3x or 0 (check)
+  // 2. keep track of what the player bet, and which round they bet
+  // 2. player.bet = 3x;
+  // 2. player.bet_on_round = DEAL; 
+  // 2. else; player bet 0x
+  // 2. player.bet = 0
+  // 2. player.bet_on_round == NONE;
+  // 2. once all players put in their bet. go to next round
+  
+  // 3. stage FLOP
+  // 3. pop 1 card off top of deck (burn)
+  // deal 3 cards from top off deck. print out to console
+  // cycle through each player
+  // if player.bet_on_round == NONE,
+  // prompt user if they would like to bet 2x
+  // 3. player.bet = 2x
+  // 3. player.bet_on_round = FLOP;
+  // else leave unchanged
+  
+  // 4. stage TURN AND RIVER
+  // 4. pop 1 card off top of deck (burn)
+  // 4. pop 1 card off the top, then display on console along with other 3. 
+  // cout << [As] [Qs] [Kd] [4c] [ ]
+  // 4. cycle through each player
+  // if player.bet_on_round == NONE,
+  // prompt user if they would like to bet 1x
+  // if player does not bet this round, they forfit the hand. 
+  // their blind and ante goes to the dealer, and they immediately lose
+  // dealer.money += player.x + player.y
+  // else mark down player bet 
+  // 4 player.bet = 1x
+  // 4. player.bet_on_round = FLOP;
+  
+  // 5. stage SHOWDOWN
+  // no more cards dealt
+  // dealer flips over their two cards
+  // cout << dealer.card[0] << dealer.card[1];
+  // --- [2c] [7s]
+  // create a 5 card hand using the community cards
+  // dealer card + community card 
+  // dealer_strength = determineHandStrength(cards)
+  // iterate through each player
+  // check eval hands()
+  // depending on does player1_strength > dealer_strenght;
+  // PAY 
+  // COMPUTE TRIPS PAY OUT
+
+  switch(currentState):
+    case DEAL:
+      zaak();
+
+  
+  curStateIdx += 1;
+  currentState = rounds[curStateIdx];
+}
+
+class Game{
+    public:
+        int numRounds_;
+        vector<Round> roundsPlayed_;
+        int gameId_;
+        int numPlayers_;
+        vector<Player> players;
+        Game() {};
+
+        void start()
+        {
+          // Setting up players
+          int number_of_players = 1;
+          for (int i = 0; i < number_of_players; i++)
+          {
+            Player p;
+            players.push_back(p);
+          }
+
+          // Start game
+          std::cout << std::endl << "Game starting..." << std::endl;
+
+          /// start new round
+          auto r = Round();
+          while (r.currentState != COMPLETE){
+            r.go();
+          }
+          roundsPlayed_.push_back(r);
+        }
+};
+
+int main() {
+  // Start game 
+  Game game;
+  game.start();
+
+  // Dealer deals cards
+  
+  return 0;
+}
+
