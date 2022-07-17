@@ -1,6 +1,9 @@
 #include <iostream>
 #include <vector>
 #include <memory>
+#include <algorithm>
+#include <random>
+#include <chrono>    
 
 using namespace std;
 const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
@@ -50,10 +53,34 @@ void Deck::printAll(){
         count++;
     }
 }
+void Deck::shuffle(){
+
+    // std::random_device rd;
+    // std::mt19937 generator(rd());
+
+      // obtain a time-based seed:
+  unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
+
+  auto g2 =  std::default_random_engine(seed);
+
+    std::shuffle(std::begin(cards_), std::end(cards_), g2);
+}
 
 
+class Player{
+  public:
+    string name;
+    vector<Card> cards;
+    int wallet = 0;
+    Player(string name);
+};
+Player::Player(string name): name(name){}
 
-class Player
+class Dealer: Player{
+
+};
+
+class Gambler
 {
   public:
     string name;
@@ -61,8 +88,7 @@ class Player
     int wallet = 0;
     int bet;
     int trips;
-
-    Player(string name, int buyIn);
+    Gambler(string name, int buyIn);
     void prompt(){
       cout << "Insert bet: ";
       cin >> bet;
@@ -73,7 +99,8 @@ class Player
     }
     
 };
-Player::Player(string name, int buyIn): name(name), wallet(buyIn){}
+Gambler::Gambler(string name, int buyIn): name(name), wallet(buyIn){}
+
 
 enum RoundState
 {
@@ -95,6 +122,7 @@ class Round{
     RoundState currentState;
     void go();
     Round();
+    std::shared_ptr<Deck> deck;
 };
 
 Round::Round(){
@@ -178,6 +206,10 @@ void Round::go(){
       break;
     case DEAL:
       cout<<"dealing cards."<<endl;
+
+      // auto card = deck->pop_back();
+      // player.cards.push_back(std::move(card))
+
       break;
 
     case FLOP:
@@ -207,7 +239,7 @@ class Game{
         vector<Round> roundsPlayed_;
         int gameId_;
         int numPlayers_;
-        vector<Player> players;
+        vector<Gambler> players;
         Game() { };
 
         void start()
@@ -216,8 +248,8 @@ class Game{
           int number_of_players = 1;
           for (int i = 0; i < number_of_players; i++)
           {
-            Player p = Player("cherry", 100);
-            players.push_back(p);
+            Gambler g = Gambler("cherry", 100);
+            players.push_back(g);
           }
 
           // Start game
@@ -226,9 +258,15 @@ class Game{
 
             auto deck = new Deck();
             deck->printAll();
+            cout<<"shuffling... \n";
 
-          /// start new round
+            deck->shuffle();
+            deck->printAll();
+
+
+          // start new round
           auto r = Round();
+          // r.deck = std::move(deck);
           while (r.currentState != COMPLETE){
             r.go();
           }
