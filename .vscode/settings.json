@@ -37,6 +37,9 @@
         "xmemory": "cpp",
         "xmemory0": "cpp",
         "xstddef": "cpp",
-        "xtr1common": "cpp"
+        "xtr1common": "cpp",
+        "chrono": "cpp",
+        "ratio": "cpp",
+        "string": "cpp"
     }
 }

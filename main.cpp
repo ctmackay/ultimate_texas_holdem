@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <random>
 #include <chrono>    
+#include <string>
 
 using namespace std;
 const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
@@ -19,7 +20,7 @@ class Card{
 
 Card::Card(char suit, char pip):suit_(suit), pip_(pip){}
 void Card::displayCard(){
-    cout<<"["<< pip_<< " "<< suit_ <<"]";
+    std::cout<<"["<< pip_<< " "<< suit_ <<"]";
 }
 
 class Deck{
@@ -34,11 +35,13 @@ class Deck{
 };
 
 Deck::Deck(){
+    std::cout<<"deck ctor"<<endl;
     for (int i = 0; i<4; i++){
         char suit = possibleSuits[i];
         for (int j=0; j< 13; j++){
             char pip = possiblePips[j];
-            cards_.emplace_back(std::make_shared<Card>(suit, pip));
+            // #TODO std::make_shared<Card)(suit,pip) vs new Card(suit,pip)?
+            cards_.emplace_back(new Card(suit, pip));
         }
     }
 }
@@ -48,7 +51,7 @@ void Deck::printAll(){
     for(const auto& cardPtr: cards_) {
         cardPtr->displayCard();
         if (count % 13 == 0){
-            cout<<endl;
+            std::cout<<endl;
         }
         count++;
     }
@@ -70,36 +73,43 @@ void Deck::shuffle(){
 class Player{
   public:
     string name;
-    vector<Card> cards;
+    vector<std::shared_ptr<Card>> cards;
     int wallet = 0;
-    Player(string name);
-};
-Player::Player(string name): name(name){}
-
-class Dealer: Player{
-
+    Player(string name, int buyIn);
+    Player();
 };
 
-class Gambler
+Player::Player(){};
+Player::Player(string name, int buyIn){
+  name = name;
+  wallet = buyIn;
+}
+
+class Dealer: public Player{
+
+};
+
+class Gambler : public Player
 {
   public:
-    string name;
-    vector<Card> cards;
-    int wallet = 0;
+
     int bet;
     int trips;
     Gambler(string name, int buyIn);
     void prompt(){
-      cout << "Insert bet: ";
+      std::cout << "Insert bet: ";
       cin >> bet;
-      cout << "Insert trips (optional, 0 for no trips): ";
+      std::cout << "Insert trips (optional, 0 for no trips): ";
       cin >> trips;
       
-      cout << "Starting game with bet and ante: " << bet << " and trips: " << trips;
+      std::cout << "Starting game with bet and ante: " << bet << " and trips: " << trips;
     }
     
 };
-Gambler::Gambler(string name, int buyIn): name(name), wallet(buyIn){}
+Gambler::Gambler(string name, int buyIn){
+  name = name;
+  wallet = buyIn;
+} 
 
 
 enum RoundState
@@ -120,9 +130,9 @@ class Round{
   public:
     int curStateIdx = 0;
     RoundState currentState;
-    void go();
+    void go(Deck& deck, vector<Gambler>& players);
     Round();
-    std::shared_ptr<Deck> deck;
+    // std::shared_ptr<Deck> deck_;
 };
 
 Round::Round(){
@@ -131,8 +141,8 @@ Round::Round(){
 
 }
 
-void Round::go(){
-  cout<<"starting round with state " << currentState<<endl;
+void Round::go(Deck& deck, vector<Gambler>& players){
+  std::cout<<"starting round with state " << currentState<<endl;
   // goal is to keep track of rounds current state
   // depending on current state, we perform an action
   // 1. state PREDEAL -> no cards are dealt yet
@@ -141,7 +151,7 @@ void Round::go(){
   // 1. cycle through player array vector, and wait for input for all players
   // for (auto player : players)
   // {
-  //   cout<< player.name << "enter ante amount" >> x""
+  //   std::cout<< player.name << "enter ante amount" >> x""
   //    player.x = x; 
   //    player.y = y;
   //    
@@ -175,7 +185,7 @@ void Round::go(){
   // 4. stage TURN AND RIVER
   // 4. pop 1 card off top of deck (burn)
   // 4. pop 1 card off the top, then display on console along with other 3. 
-  // cout << [As] [Qs] [Kd] [4c] [ ]
+  // std::cout << [As] [Qs] [Kd] [4c] [ ]
   // 4. cycle through each player
   // if player.bet_on_round == NONE,
   // prompt user if they would like to bet 1x
@@ -189,7 +199,7 @@ void Round::go(){
   // 5. stage SHOWDOWN
   // no more cards dealt
   // dealer flips over their two cards
-  // cout << dealer.card[0] << dealer.card[1];
+  // std::cout << dealer.card[0] << dealer.card[1];
   // --- [2c] [7s]
   // create a 5 card hand using the community cards
   // dealer card + community card 
@@ -200,12 +210,42 @@ void Round::go(){
   // PAY 
   // COMPUTE TRIPS PAY OUT
 
+  // auto myCard = deck.cards_[0];
+  // myCard->displayCard();
+
   switch(currentState){
       case PREDEAL:
-      cout<<"predeal, prompt players for initial bet"<<endl;
+      std::cout<<"predeal, prompt players for initial bet"<<endl;
       break;
     case DEAL:
-      cout<<"dealing cards."<<endl;
+      std::cout<<"dealing cards."<<endl;
+      // give every player 2 cards
+      for (int i =0; i < 2; i++){
+        for(auto& playerPtr: players) {
+            auto card = deck.cards_.back();
+            deck.cards_.pop_back();
+            
+            std::cout<<"dealing ";
+              card->displayCard();
+            std::cout<< " to player "<< playerPtr.name<<endl;
+
+
+
+        // # TODO Move card pointer reference to players vector of card pointers
+         playerPtr.cards.push_back(std::move(card));
+        //  playerPtr.cards.push_back(card);
+        // playerPtr.cards.push_back(std::make_shared<Card>("S","T"));
+
+
+
+    }
+
+
+
+      }
+       
+
+      // std::shared_ptr<Card> card = deck.cards_.pop_back();
 
       // auto card = deck->pop_back();
       // player.cards.push_back(std::move(card))
@@ -213,18 +253,18 @@ void Round::go(){
       break;
 
     case FLOP:
-        cout<<"flop"<<endl;
+        std::cout<<"flop"<<endl;
     case TURN_AND_RIVER:
-    cout<<"turn and river"<<endl;
+    std::cout<<"turn and river"<<endl;
     break;
     case SHOWDOWN:
-        cout<<"showdown. show cards"<<endl;
+        std::cout<<"showdown. show cards"<<endl;
         break;
     case PAYOUT:
-        cout<<"pay out players, or collect money"<<endl;
+        std::cout<<"pay out players, or collect money"<<endl;
         break;
       default:
-      cout<<"nothing to do. bad case"<<endl;
+      std::cout<<"nothing to do. bad case"<<endl;
   }
 
 
@@ -245,10 +285,10 @@ class Game{
         void start()
         {
           // Setting up players
-          int number_of_players = 1;
+          int number_of_players = 2;
           for (int i = 0; i < number_of_players; i++)
           {
-            Gambler g = Gambler("cherry", 100);
+            Gambler g = Gambler("player"+std::to_string(i), 100);
             players.push_back(g);
           }
 
@@ -256,9 +296,10 @@ class Game{
           std::cout << std::endl << "Game starting..." << std::endl;
 
 
-            auto deck = new Deck();
+            // auto deck = new Deck();
+            std::unique_ptr<Deck> deck(new Deck());
             deck->printAll();
-            cout<<"shuffling... \n";
+            std::cout<<"shuffling... \n";
 
             deck->shuffle();
             deck->printAll();
@@ -266,9 +307,8 @@ class Game{
 
           // start new round
           auto r = Round();
-          // r.deck = std::move(deck);
           while (r.currentState != COMPLETE){
-            r.go();
+            r.go(*deck, players);
           }
           roundsPlayed_.push_back(r);
         }
