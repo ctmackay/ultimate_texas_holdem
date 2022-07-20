@@ -196,7 +196,7 @@ public:
     {
       bet_in_state_ = FLOP;
     }
-    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << endl;
+    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in flop phase" << endl;
   }
 };
 
@@ -400,16 +400,16 @@ public:
   }
 };
 
-void testIfRandomNumberGeneratorIsWorking()
+void testIfRandomNumberGeneratorIsWorking(int min_val, int max_val, int multiples_of, int num_iterations)
 {
-  int min = 20000;
-  int max = 0;
+  int min = max_val + 1000;
+  int max = min_val - 1;
 
-  int n = 500;
+  int n = num_iterations;
   int x = 0;
   for (int i = 0; i < n; i++)
   {
-    int num = generateRandomInteger(0, 100, 5);
+    int num = generateRandomInteger(min_val, max_val, multiples_of);
     x += num;
     if (num < min)
     {
@@ -422,13 +422,13 @@ void testIfRandomNumberGeneratorIsWorking()
     cout << num << " ";
   }
   cout << endl
-       << "avg" << x / n << " min " << min << " Max " << max << endl;
+       << "avg" << x * 1.0 / n << " min " << min << " Max " << max << endl;
 }
 
 int main()
 {
   // Start game
-  // testIfRandomNumberGeneratorIsWorking();
+  testIfRandomNumberGeneratorIsWorking(0, 1, 1, 500);
   Game game;
   game.start();
 
