@@ -14,6 +14,20 @@ const char possiblePips[13] = {'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T',
 unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
 std::default_random_engine engine(seed);
 
+enum RoundState
+{
+  NONE = 0,
+  PREDEAL = 1,
+  DEAL = 2, // AKA PREFLOP
+  FLOP = 3,
+  TURN_AND_RIVER = 4,
+  SHOWDOWN = 5,
+  PAYOUT = 6,
+  COMPLETE = 7
+};
+
+const RoundState rounds[7]{PREDEAL, DEAL, FLOP, TURN_AND_RIVER, SHOWDOWN, PAYOUT, COMPLETE};
+
 class Card
 {
 public:
@@ -100,12 +114,13 @@ public:
   int trips_ = 0;
   int bad_beat_ = 0;
   bool simulation_mode_ = true;
+  RoundState bet_in_state_ = NONE;
   explicit Gambler(string name, int buyIn) : Player()
   {
     name_ = name;
     wallet = buyIn;
   };
-  void prompt()
+  void prompt_predeal()
   {
     int ante_and_blind = 0;
     if (simulation_mode_)
@@ -124,34 +139,73 @@ public:
 
     blind_ = ante_and_blind;
     ante_ = ante_and_blind;
-    std::cout << "player " << name_ << " blind and ante: " << ante_and_blind
+    std::cout << name_ << " blind and ante: " << ante_and_blind
               << " and trips: " << trips_ << endl;
   }
+  void prompt_preflop()
+  {
+    int multiplier = 1;
+    // 0x, 3x, or 4x
+    int post_deal_options[3] = {0, 3, 4};
+    if (simulation_mode_)
+    {
+      int selector = generateRandomInteger(0, 2, 1);
+      multiplier = post_deal_options[selector];
+    }
+    else
+    {
+      while (multiplier != 0 || multiplier != 3 || multiplier != 4)
+      {
+        std::cout << "enter preflop multipler (0x, 3x, or 4x): ";
+        std::cin >> multiplier;
+      }
+    }
+    bet_ = multiplier * blind_;
+    if (bet_ != 0)
+    {
+      bet_in_state_ = DEAL;
+    }
+    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << endl;
+  }
+
+  void prompt_flop()
+  {
+    if (bet_in_state_ != NONE)
+    {
+      cout << name_ << " already bet in round " << bet_in_state_ << " skipping turn" << endl;
+      return;
+    }
+    int multiplier = 999;
+    // 0x, 3x, or 4x
+    int flop_options[3] = {0, 2};
+    if (simulation_mode_)
+    {
+      int selector = generateRandomInteger(0, 1, 1);
+      multiplier = flop_options[selector];
+    }
+    else
+    {
+      while (multiplier != 0 || multiplier != 2)
+      {
+        std::cout << "enter preflop multipler (0x, 2x): ";
+        std::cin >> multiplier;
+      }
+    }
+    bet_ = multiplier * blind_;
+    if (bet_ != 0)
+    {
+      bet_in_state_ = FLOP;
+    }
+    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << endl;
+  }
 };
-// Gambler::Gambler(string name, int buyIn)
-// {
-
-// }
-
-enum RoundState
-{
-  NONE = 0,
-  PREDEAL = 1,
-  DEAL = 2,
-  FLOP = 3,
-  TURN_AND_RIVER = 4,
-  SHOWDOWN = 5,
-  PAYOUT = 6,
-  COMPLETE = 7
-};
-
-const RoundState rounds[7]{PREDEAL, DEAL, FLOP, TURN_AND_RIVER, SHOWDOWN, PAYOUT, COMPLETE};
 
 class Round
 {
 public:
   int curStateIdx = 0;
   RoundState currentState;
+  vector<Card> community_cards;
   void go(Deck &deck, vector<Gambler> &players);
   Round();
   // std::shared_ptr<Deck> deck_;
@@ -242,7 +296,7 @@ void Round::go(Deck &deck, vector<Gambler> &players)
     std::cout << "predeal, prompt players for initial bet" << endl;
     for (auto &playerPtr : players)
     {
-      playerPtr.prompt();
+      playerPtr.prompt_predeal();
     }
     break;
   case DEAL:
@@ -266,6 +320,11 @@ void Round::go(Deck &deck, vector<Gambler> &players)
       }
     }
 
+    for (auto &playerPtr : players)
+    {
+      playerPtr.prompt_preflop();
+    }
+
     // std::shared_ptr<Card> card = deck.cards_.pop_back();
 
     // auto card = deck->pop_back();
@@ -275,6 +334,12 @@ void Round::go(Deck &deck, vector<Gambler> &players)
 
   case FLOP:
     std::cout << "flop" << endl;
+
+    for (auto &playerPtr : players)
+    {
+      playerPtr.prompt_flop();
+    }
+
   case TURN_AND_RIVER:
     std::cout << "turn and river" << endl;
     break;
