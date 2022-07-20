@@ -5,10 +5,14 @@
 #include <random>
 #include <chrono>
 #include <string>
+#include <cmath>
 
 using namespace std;
 const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
 const char possiblePips[13] = {'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'};
+
+unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
+std::default_random_engine engine(seed);
 
 class Card
 {
@@ -66,34 +70,22 @@ void Deck::printAll()
 }
 void Deck::shuffle()
 {
-
-  // std::random_device rd;
-  // std::mt19937 generator(rd());
-
-  // obtain a time-based seed:
-  unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
-
-  auto g2 = std::default_random_engine(seed);
-
-  std::shuffle(std::begin(cards_), std::end(cards_), g2);
+  std::shuffle(std::begin(cards_), std::end(cards_), engine);
 }
 
+int generateRandomInteger(int min, int max, int multiple_of)
+{
+  std::uniform_int_distribution<int> distr(min, max);
+  int value = std::round((distr(engine)) / multiple_of) * multiple_of;
+  return value;
+}
 class Player
 {
 public:
-  string name;
+  string name_;
   vector<std::shared_ptr<Card>> cards;
   int wallet = 0;
-  Player(string name, int buyIn);
-  Player();
 };
-
-Player::Player(){};
-Player::Player(string name, int buyIn)
-{
-  name = name;
-  wallet = buyIn;
-}
 
 class Dealer : public Player
 {
@@ -102,24 +94,44 @@ class Dealer : public Player
 class Gambler : public Player
 {
 public:
-  int bet;
-  int trips;
-  Gambler(string name, int buyIn);
+  int bet_ = 0;
+  int ante_;
+  int blind_;
+  int trips_ = 0;
+  int bad_beat_ = 0;
+  bool simulation_mode_ = true;
+  explicit Gambler(string name, int buyIn) : Player()
+  {
+    name_ = name;
+    wallet = buyIn;
+  };
   void prompt()
   {
-    std::cout << "Insert bet: ";
-    cin >> bet;
-    std::cout << "Insert trips (optional, 0 for no trips): ";
-    cin >> trips;
+    int ante_and_blind = 0;
+    if (simulation_mode_)
+    {
+      ante_and_blind = generateRandomInteger(5, 100, 5);
+      trips_ = generateRandomInteger(0, 100, 5);
+    }
+    else
+    {
+      std::cout << "Add ante and blind (min 5, max 100): ";
+      cin >> ante_and_blind;
 
-    std::cout << "Starting game with bet and ante: " << bet << " and trips: " << trips;
+      std::cout << "Insert trips (optional, 0 for no trips): ";
+      cin >> trips_;
+    }
+
+    blind_ = ante_and_blind;
+    ante_ = ante_and_blind;
+    std::cout << "player " << name_ << " blind and ante: " << ante_and_blind
+              << " and trips: " << trips_ << endl;
   }
 };
-Gambler::Gambler(string name, int buyIn)
-{
-  name = name;
-  wallet = buyIn;
-}
+// Gambler::Gambler(string name, int buyIn)
+// {
+
+// }
 
 enum RoundState
 {
@@ -228,6 +240,10 @@ void Round::go(Deck &deck, vector<Gambler> &players)
   {
   case PREDEAL:
     std::cout << "predeal, prompt players for initial bet" << endl;
+    for (auto &playerPtr : players)
+    {
+      playerPtr.prompt();
+    }
     break;
   case DEAL:
     std::cout << "dealing cards." << endl;
@@ -241,7 +257,7 @@ void Round::go(Deck &deck, vector<Gambler> &players)
 
         std::cout << "dealing ";
         card->displayCard();
-        std::cout << " to player " << playerPtr.name << endl;
+        std::cout << " to player " << playerPtr.name_ << endl;
 
         // # TODO Move card pointer reference to players vector of card pointers
         playerPtr.cards.push_back(std::move(card));
@@ -293,6 +309,7 @@ public:
     for (int i = 0; i < number_of_players; i++)
     {
       Gambler g = Gambler("player" + std::to_string(i), 100);
+      cout << "created gambler " << g.name_ << " with balance " << g.wallet << endl;
       players.push_back(g);
     }
 
@@ -318,9 +335,35 @@ public:
   }
 };
 
+void testIfRandomNumberGeneratorIsWorking()
+{
+  int min = 20000;
+  int max = 0;
+
+  int n = 500;
+  int x = 0;
+  for (int i = 0; i < n; i++)
+  {
+    int num = generateRandomInteger(0, 100, 5);
+    x += num;
+    if (num < min)
+    {
+      min = num;
+    }
+    if (num > max)
+    {
+      max = num;
+    }
+    cout << num << " ";
+  }
+  cout << endl
+       << "avg" << x / n << " min " << min << " Max " << max << endl;
+}
+
 int main()
 {
   // Start game
+  // testIfRandomNumberGeneratorIsWorking();
   Game game;
   game.start();
 
