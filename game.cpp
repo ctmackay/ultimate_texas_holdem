@@ -17,7 +17,8 @@ void Game::start()
               << "Game starting..." << std::endl;
 
     // auto deck = new Deck();
-    std::unique_ptr<Deck> deck(new Deck());
+    // std::unique_ptr<Deck> deck(new Deck());
+    auto deck = std::make_unique<Deck>();
     deck->printAll();
     std::cout << "shuffling... \n";
 
@@ -25,10 +26,11 @@ void Game::start()
     deck->printAll();
 
     // start new round
-    auto r = Round();
-    while (r.currentState != COMPLETE)
+    // auto r = Round(deck, players);
+    auto r = std::make_unique<Round>(deck, players);
+    while (r->currentState != Round::RoundState::COMPLETE)
     {
-        r.go(*deck, players);
+        r->go();
     }
-    roundsPlayed_.push_back(r);
+    roundsPlayed_.push_back(*r);
 }

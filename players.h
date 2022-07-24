@@ -1,3 +1,4 @@
+#pragma once
 #include <string>
 #include <vector>
 #include "card.h"
@@ -24,7 +25,7 @@ public:
     int trips_ = 0;
     int bad_beat_ = 0;
     bool simulation_mode_ = true;
-    RoundState bet_in_state_ = NONE;
+    Round::RoundState bet_in_state_ = Round::RoundState::NONE;
     explicit Gambler(std::string name, int buyIn) : Player()
     {
         name_ = name;

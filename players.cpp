@@ -1,4 +1,5 @@
 #include "players.h"
+#include "random_util.h"
 #include <iostream>
 
 void Gambler::prompt_predeal()
@@ -21,7 +22,7 @@ void Gambler::prompt_predeal()
     blind_ = ante_and_blind;
     ante_ = ante_and_blind;
     std::cout << name_ << " blind and ante: " << ante_and_blind
-              << " and trips: " << trips_ << endl;
+              << " and trips: " << trips_ << std::endl;
 }
 void Gambler::prompt_preflop()
 {
@@ -44,16 +45,16 @@ void Gambler::prompt_preflop()
     bet_ = multiplier * blind_;
     if (bet_ != 0)
     {
-        bet_in_state_ = DEAL;
+        bet_in_state_ = Round::RoundState::DEAL;
     }
-    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << endl;
+    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << std::endl;
 }
 
 void Gambler::prompt_flop()
 {
-    if (bet_in_state_ != NONE)
+    if (bet_in_state_ != Round::RoundState::NONE)
     {
-        cout << name_ << " already bet in round " << bet_in_state_ << " skipping turn" << endl;
+        std::cout << name_ << " already bet in round " << bet_in_state_ << " skipping turn" << std::endl;
         return;
     }
     int multiplier = 999;
@@ -75,7 +76,7 @@ void Gambler::prompt_flop()
     bet_ = multiplier * blind_;
     if (bet_ != 0)
     {
-        bet_in_state_ = FLOP;
+        bet_in_state_ = Round::RoundState::FLOP;
     }
-    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in flop phase" << endl;
+    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in flop phase" << std::endl;
 }

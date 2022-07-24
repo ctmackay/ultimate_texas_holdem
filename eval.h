@@ -1,5 +1,6 @@
 
 #include "OMPEval/omp/HandEvaluator.h"
+#include "card.h"
 #include <iostream>
 #include <unordered_map>
 #include <string>
@@ -18,7 +19,8 @@ public:
 private:
     HandEvaluator eval;
 };
-std::unordered_map<char, int> pip_to_rank = {
+
+const std::unordered_map<char, int> pip_to_rank = {
     {'2', 0},
     {'3', 1},
     {'4', 2},
@@ -34,14 +36,14 @@ std::unordered_map<char, int> pip_to_rank = {
     {'A', 12},
 };
 
-std::unordered_map<char, int> suit_to_val = {
+const std::unordered_map<char, int> suit_to_val = {
     {'S', 0},
     {'H', 1},
     {'C', 2},
     {'D', 3},
 };
 
-std::unordered_map<int, std::string> hand_rank_to_name_map = {
+const std::unordered_map<int, std::string> hand_rank_to_name_map = {
     {1, "High Card"},
     {2, "Pair"},
     {3, "Two Pair"},
@@ -53,15 +55,15 @@ std::unordered_map<int, std::string> hand_rank_to_name_map = {
     {9, "Straight Flush"},
 };
 
-std::string hand_val_to_name(int hand_value)
+const std::string hand_val_to_name(int hand_value)
 {
-    return hand_rank_to_name_map[std::floor(hand_value / 4096)];
+    return hand_rank_to_name_map.at(std::floor(hand_value / 4096));
 }
 
 int char_to_hand_idx(char pip, char suit)
 {
-    int rank_val = pip_to_rank[pip];
-    int suit_val = suit_to_val[suit];
+    int rank_val = pip_to_rank.at(pip);
+    int suit_val = suit_to_val.at(suit);
     int card_idx = 4 * rank_val + suit_val;
     return card_idx;
 }

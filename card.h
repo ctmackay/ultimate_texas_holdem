@@ -1,8 +1,6 @@
+#pragma once
 #include <vector>
 #include <memory>
-
-const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
-const char possiblePips[13] = {'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'};
 
 class Card
 {

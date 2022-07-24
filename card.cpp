@@ -2,6 +2,9 @@
 #include <iostream>
 #include "random_util.h"
 
+const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
+const char possiblePips[13] = {'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'};
+
 Card::Card(char suit, char pip) : suit_(suit), pip_(pip) {}
 void Card::displayCard()
 {
