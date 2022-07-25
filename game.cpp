@@ -8,29 +8,30 @@ void Game::start()
     for (int i = 0; i < number_of_players; i++)
     {
         Gambler g = Gambler("player" + std::to_string(i), 100);
-        std::cout << "created gambler " << g.name_ << " with balance " << g.wallet << std::endl;
-        players.push_back(g);
+        std::cout << "Created gambler named [" << g.name_ << "] with balance " << g.wallet_ << std::endl;
+        players_.push_back(g);
     }
 
     // Start game
-    std::cout << std::endl
-              << "Game starting..." << std::endl;
-
-    // auto deck = new Deck();
-    // std::unique_ptr<Deck> deck(new Deck());
-    auto deck = std::make_unique<Deck>();
-    deck->printAll();
-    std::cout << "shuffling... \n";
-
-    deck->shuffle();
-    deck->printAll();
+    std::cout << std::endl << "Game starting..." << std::endl;
 
     // start new round
-    // auto r = Round(deck, players);
-    auto r = std::make_unique<Round>(deck, players);
-    while (r->currentState != Round::RoundState::COMPLETE)
+    int num_rounds = 5;
+    for (int i = 0; i < num_rounds; i++)
     {
-        r->go();
+        std::cout << "\nRound: " << i+1 << std::endl;
+    
+        auto deck = std::make_unique<Deck>();
+        deck->printAll();
+        deck->shuffle();
+        std::cout << "Shuffled:" << std::endl;
+        deck->printAll();
+
+        auto r = std::make_unique<Round>(std::move(deck), players_);
     }
-    roundsPlayed_.push_back(*r);
+    // while (r->currentState != Round::RoundState::COMPLETE)
+    // {
+    //     r->go();
+    // }
+    // roundsPlayed_.push_back(*r);
 }

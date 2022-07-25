@@ -13,7 +13,7 @@ void Card::displayCard()
 
 Deck::Deck()
 {
-    std::cout << "deck ctor" << std::endl;
+    std::cout << "Preparing deck..." << std::endl;
     for (int i = 0; i < 4; i++)
     {
         char suit = possibleSuits[i];
