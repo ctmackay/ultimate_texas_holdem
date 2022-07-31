@@ -1,0 +1,44 @@
+#include "card.h"
+#include <iostream>
+
+const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
+const char possiblePips[13] = {'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'};
+
+Card::Card(char suit, char pip) : suit_(suit), pip_(pip) {}
+void Card::displayCard()
+{
+    std::cout << "[" << pip_ << " " << suit_ << "]";
+}
+
+Deck::Deck()
+{
+    std::cout << "Preparing deck..." << std::endl;
+    for (int i = 0; i < 4; i++)
+    {
+        char suit = possibleSuits[i];
+        for (int j = 0; j < 13; j++)
+        {
+            char pip = possiblePips[j];
+            // #TODO std::make_shared<Card)(suit,pip) vs new Card(suit,pip)?
+            cards_.emplace_back(new Card(suit, pip));
+        }
+    }
+}
+
+void Deck::printAll()
+{
+    int count = 1;
+    for (const auto &cardPtr : cards_)
+    {
+        cardPtr->displayCard();
+        if (count % 13 == 0)
+        {
+            std::cout << std::endl;
+        }
+        count++;
+    }
+}
+void Deck::shuffle()
+{
+    std::shuffle(std::begin(cards_), std::end(cards_), getRandomEngine());
+}

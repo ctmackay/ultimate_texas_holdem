@@ -1,0 +1,35 @@
+#include "game.h"
+#include <iostream>
+
+Game::Game(int numRounds, std::vector<Gambler> &gamblers)
+{
+    numRounds_ = numRounds;
+    players_ = gamblers;
+}
+void Game::start()
+{
+
+    // Start game
+    std::cout << std::endl
+              << "Game starting..." << std::endl;
+
+    // start new round
+    for (int i = 0; i < numRounds_; i++)
+    {
+        std::cout << "\nRound: " << i + 1 << std::endl;
+
+        auto deck = std::make_unique<Deck>();
+        deck->printAll();
+        deck->shuffle();
+        std::cout << "Shuffled:" << std::endl;
+        deck->printAll();
+
+        auto r = std::make_unique<Round>(std::move(deck), players_);
+
+        // while (r->currentState != Round::RoundState::COMPLETE)
+        // {
+        //     r->go();
+        // }
+        // roundsPlayed_.push_back(*r);
+    }
+}
