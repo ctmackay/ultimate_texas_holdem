@@ -15,7 +15,7 @@ public:
     std::vector<Gambler> players_;
 
     // Constructor
-    Game() {};
+    Game(int numRounds, std::vector<Gambler> &gamblers);
 
     void start();
 };

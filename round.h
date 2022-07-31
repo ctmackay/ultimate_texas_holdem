@@ -20,7 +20,7 @@ public:
     // int curStateIdx = 0;
     // RoundState currentState = RoundState::PREDEAL;
     // std::vector<Card> community_cards;
-    // void go();
+    void go();
     // Round(std::shared_ptr<Deck> deck) {}
     Round(std::unique_ptr<Deck> deck, std::vector<Gambler> players);
 

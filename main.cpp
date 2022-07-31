@@ -6,6 +6,7 @@
 #include "game.h"
 // #include "card.h"
 #include "random_util.h"
+using namespace std;
 
 int main()
 {
@@ -16,8 +17,39 @@ int main()
   // Test out random util
   testIfRandomNumberGeneratorIsWorking(0, 1, 1, 500);
 
+  /*
+   #TODO
+   inside main function, prompt input for game setup
+   1. initialize players
+   2. number of rounds.
+   3. start game.
+  */
+
+  int number_of_players = 0;
+  int number_of_rounds = 0;
+
+  cout << "hello. welcome to the ultimate texas holdem sim" << endl;
+  cout << "enter number of players: ";
+  cin >> number_of_players;
+
+  cout << endl
+       << "enter number of rounds: ";
+  cin >> number_of_rounds;
+  std::vector<Gambler> gamblers;
+
+  for (int i = 1; i < number_of_players + 1; i++)
+  {
+    string playername;
+    int buyin = 0;
+    cout << "enter name for player #" << i << ": ";
+    cin >> playername;
+    cout << " enter buyin for player " << playername << ": ";
+    cin >> buyin;
+    gamblers.emplace_back(Gambler(playername, buyin));
+  }
+
   // Start game
-  Game game;
+  Game game(number_of_rounds, gamblers);
   game.start();
 
   return 0;
