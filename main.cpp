@@ -5,6 +5,7 @@
 #include <cmath>
 #include "game.h"
 // #include "card.h"
+#include "random_util.h"
 
 int main()
 {
@@ -13,7 +14,7 @@ int main()
   // c.displayCard();
 
   // Test out random util
-  // testIfRandomNumberGeneratorIsWorking(0, 1, 1, 500);
+  testIfRandomNumberGeneratorIsWorking(0, 1, 1, 500);
 
   // Start game
   Game game;
