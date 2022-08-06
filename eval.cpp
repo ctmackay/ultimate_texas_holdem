@@ -1,10 +1,5 @@
 
-#include "OMPEval/omp/HandEvaluator.h"
-#include <iostream>
-#include <unordered_map>
-#include <string>
-#include <cmath>
-using namespace omp;
+#include "eval.h"
 
 // Create a Hand from a card. CardIdx is an integer between 0 and 51, so that CARD = 4 * RANK + SUIT, where
 // rank ranges from 0 (deuce) to 12 (ace) and suit is from 0 (spade) to 3 (diamond).
@@ -57,29 +52,38 @@ int char_to_hand_idx(char pip, char suit)
     return card_idx;
 }
 
-int evaluate()
+int SimToOmp::evaluate(std::vector<std::shared_ptr<Card>> cards)
 {
 
     HandEvaluator eval;
 
-    int hand_val;
+    Hand h = Hand::empty();
+    for (auto &cardPtr : cards)
+    {
+        auto c5 = char_to_hand_idx(cardPtr->pip_, cardPtr->suit_);
+        h += Hand(c5);
+    }
 
-    int c1 = 0;
-    int c2 = 0;
-    int c3 = 0;
-    int c4 = 0;
-    int c5 = 0;
-
-    // Quads
-    c1 = char_to_hand_idx('Q', 'D');
-    c2 = char_to_hand_idx('Q', 'C');
-    c3 = char_to_hand_idx('Q', 'H');
-    c4 = char_to_hand_idx('Q', 'S');
-    c5 = char_to_hand_idx('T', 'H');
-
-    Hand h16 = Hand::empty() + Hand(c1) + Hand(c2) + Hand(c3) + Hand(c4) + Hand(c5);
-    hand_val = eval.evaluate(h16);
+    auto hand_val = eval.evaluate(h);
     std::cout << hand_val << " " << hand_val_to_name(hand_val) << std::endl;
 
     return 0;
+}
+
+int main()
+{
+
+    auto deck = new Deck();
+    deck->shuffle();
+    std::vector<std::shared_ptr<Card>> card_sample;
+
+    for (int i = 0; i < 7; i++)
+    {
+        auto card = deck->giveOne();
+        card->displayCard();
+        card_sample.emplace_back(std::move(card));
+    }
+
+    SimToOmp s;
+    s.evaluate(card_sample);
 }

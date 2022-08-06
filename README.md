@@ -72,3 +72,11 @@ poker simulator
 
     auto myCard = deck.cards_[0];
     myCard->displayCard();
+
+## building
+
+### evalulator
+g++ .\card.cpp .\random_util.cpp .\eval.cpp  .\OMPEval\omp\HandEvaluator.cpp --std=c++17
+
+### main simulation
+.\game.cpp .\players.cpp .\card.cpp .\round.cpp .\random_util.cpp .\round_state.cpp  main.cpp -o sim.exe --std=c++17; .\sim.exe

@@ -19,4 +19,5 @@ public:
     void shuffle();
     void printAll();
     void burnOne();
+    std::shared_ptr<Card> giveOne();
 };

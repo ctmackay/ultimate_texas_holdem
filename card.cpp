@@ -47,3 +47,10 @@ void Deck::burnOne()
 {
     cards_.pop_back();
 }
+
+std::shared_ptr<Card> Deck::giveOne()
+{
+    auto card = cards_.back();
+    cards_.pop_back();
+    return card;
+}
