@@ -35,7 +35,7 @@ int main()
   cout << endl
        << "enter number of rounds: ";
   cin >> number_of_rounds;
-  std::vector<Gambler> gamblers;
+  std::vector<std::shared_ptr<Gambler>> gamblers;
 
   for (int i = 1; i < number_of_players + 1; i++)
   {
@@ -45,7 +45,7 @@ int main()
     cin >> playername;
     cout << " enter buyin for player " << playername << ": ";
     cin >> buyin;
-    gamblers.emplace_back(Gambler(playername, buyin));
+    gamblers.emplace_back(new Gambler(playername, buyin));
   }
 
   // Start game

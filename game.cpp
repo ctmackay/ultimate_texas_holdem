@@ -1,7 +1,8 @@
 #include "game.h"
 #include <iostream>
+#include <memory>
 
-Game::Game(int numRounds, std::vector<Gambler> &gamblers)
+Game::Game(int numRounds, std::vector<std::shared_ptr<Gambler>> &gamblers)
 {
     numRounds_ = numRounds;
     players_ = gamblers;
@@ -18,13 +19,13 @@ void Game::start()
     {
         std::cout << "\nRound: " << i + 1 << std::endl;
 
-        auto deck = std::make_unique<Deck>();
+        auto deck = std::make_shared<Deck>();
         deck->printAll();
         deck->shuffle();
         std::cout << "Shuffled:" << std::endl;
         deck->printAll();
 
-        auto r = std::make_unique<Round>(std::move(deck), players_);
+        auto r = std::make_shared<Round>(deck, players_);
 
         // while (r->currentState != Round::RoundState::COMPLETE)
         // {

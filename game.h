@@ -12,10 +12,10 @@ public:
     // int numPlayers_;
 
     // Keep track of all players
-    std::vector<Gambler> players_;
+    std::vector<std::shared_ptr<Gambler>> players_;
 
     // Constructor
-    Game(int numRounds, std::vector<Gambler> &gamblers);
+    Game(int numRounds, std::vector<std::shared_ptr<Gambler>> &gamblers);
 
     void start();
 };

@@ -2,8 +2,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-
-// #include "round.h"
+#include "round_state.h"
 #include "card.h"
 
 class Player
@@ -30,16 +29,15 @@ class Gambler : public Player
 public:
     // Constructor
     Gambler(std::string name, int buy_in) : Player(name, buy_in) {}
-
-    // int bet_ = 0;
-    // int ante_;
-    // int blind_;
-    // int trips_ = 0;
-    // int bad_beat_ = 0;
-    // bool simulation_mode_ = true;
-    // Round::RoundState bet_in_state_ = Round::RoundState::NONE;
-    // void prompt_predeal();
-    // void prompt_preflop();
-    // void prompt_flop();
-    // void prompt_turn_and_river();
+    int bet_ = 0;
+    int ante_;
+    int blind_;
+    int trips_ = 0;
+    int bad_beat_ = 0;
+    bool simulation_mode_ = true;
+    RoundState bet_in_state_ = RoundState::NONE;
+    void prompt_predeal();
+    void prompt_preflop();
+    void prompt_flop();
+    void prompt_turn_and_river();
 };
