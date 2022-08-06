@@ -44,7 +44,14 @@ void Gambler::prompt_preflop()
     bet_ = multiplier * blind_;
     if (bet_ != 0)
     {
-        bet_in_state_ = RoundState::DEAL;
+        std::cout << "player did bet something" << std::endl;
+        bet_in_state_ = RoundState::PREFLOP;
+    }
+    else
+    {
+        std::cout << "USER DID NOT BET ANYTHIGN! HAHA" << getRoundName(bet_in_state_) << std::endl;
+        bet_in_state_ = RoundState::NONE;
+        std::cout << "reset state due to bug." << std::endl;
     }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << std::endl;
 }
@@ -57,7 +64,7 @@ void Gambler::prompt_flop()
         return;
     }
     int multiplier = 999;
-    // 0x, 3x, or 4x
+    // 0x, 2x
     int flop_options[3] = {0, 2};
     if (simulation_mode_)
     {
@@ -69,6 +76,37 @@ void Gambler::prompt_flop()
         while (multiplier != 0 || multiplier != 2)
         {
             std::cout << "enter preflop multipler (0x, 2x): ";
+            std::cin >> multiplier;
+        }
+    }
+    bet_ = multiplier * blind_;
+    if (bet_ != 0)
+    {
+        bet_in_state_ = RoundState::FLOP;
+    }
+    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in flop phase" << std::endl;
+}
+
+void Gambler::prompt_turn_and_river()
+{
+    if (bet_in_state_ != RoundState::NONE)
+    {
+        std::cout << name_ << " already bet in round " << getRoundName(bet_in_state_) << " skipping turn" << std::endl;
+        return;
+    }
+    int multiplier = 999;
+    // 0x, 1x
+    int flop_options[3] = {0, 1};
+    if (simulation_mode_)
+    {
+        int selector = generateRandomInteger(0, 1, 1);
+        multiplier = flop_options[selector];
+    }
+    else
+    {
+        while (multiplier != 0 || multiplier != 2)
+        {
+            std::cout << "enter preflop multipler (0x, 1x): ";
             std::cin >> multiplier;
         }
     }

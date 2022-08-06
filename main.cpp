@@ -8,6 +8,7 @@
 #include "random_util.h"
 using namespace std;
 
+bool interactive_mode = false;
 int main()
 {
   // To test out card
@@ -26,26 +27,34 @@ int main()
   */
 
   int number_of_players = 0;
-  int number_of_rounds = 0;
-
-  cout << "hello. welcome to the ultimate texas holdem sim" << endl;
-  cout << "enter number of players: ";
-  cin >> number_of_players;
-
-  cout << endl
-       << "enter number of rounds: ";
-  cin >> number_of_rounds;
+  int number_of_rounds = 2;
   std::vector<std::shared_ptr<Gambler>> gamblers;
 
-  for (int i = 1; i < number_of_players + 1; i++)
+  if (interactive_mode)
   {
-    string playername;
-    int buyin = 0;
-    cout << "enter name for player #" << i << ": ";
-    cin >> playername;
-    cout << " enter buyin for player " << playername << ": ";
-    cin >> buyin;
-    gamblers.emplace_back(new Gambler(playername, buyin));
+    cout << "hello. welcome to the ultimate texas holdem sim" << endl;
+    cout << "enter number of players: ";
+    cin >> number_of_players;
+
+    cout << endl
+         << "enter number of rounds: ";
+    cin >> number_of_rounds;
+
+    for (int i = 1; i < number_of_players + 1; i++)
+    {
+      string playername;
+      int buyin = 0;
+      cout << "enter name for player #" << i << ": ";
+      cin >> playername;
+      cout << " enter buyin for player " << playername << ": ";
+      cin >> buyin;
+      gamblers.emplace_back(new Gambler(playername, buyin));
+    }
+  }
+  else
+  {
+    gamblers.emplace_back(new Gambler("Player_A", 200));
+    gamblers.emplace_back(new Gambler("Player_B", 500));
   }
 
   // Start game

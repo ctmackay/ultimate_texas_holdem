@@ -18,4 +18,5 @@ public:
     Deck();
     void shuffle();
     void printAll();
+    void burnOne();
 };

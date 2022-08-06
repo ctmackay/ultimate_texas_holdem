@@ -2,7 +2,7 @@
 const std::unordered_map<RoundState, std::string> RoundStateMap = {
     {RoundState::NONE, "None"},
     {RoundState::PREDEAL, "Pre-Deal"},
-    {RoundState::DEAL, "Deal"},
+    {RoundState::PREFLOP, "Pre-Flop"},
     {RoundState::FLOP, "Flop"},
     {RoundState::TURN_AND_RIVER, "Turn and River"},
     {RoundState::SHOWDOWN, "Showdown"},

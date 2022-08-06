@@ -42,3 +42,8 @@ void Deck::shuffle()
 {
     std::shuffle(std::begin(cards_), std::end(cards_), getRandomEngine());
 }
+
+void Deck::burnOne()
+{
+    cards_.pop_back();
+}

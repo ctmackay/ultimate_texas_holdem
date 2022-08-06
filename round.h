@@ -7,12 +7,10 @@
 class Round
 {
 public:
-    // int curStateIdx = 0;
     RoundState currentState = RoundState::PREDEAL;
-    // std::vector<Card> community_cards;
     void go();
-    // Round(std::shared_ptr<Deck> deck) {}
     Round(std::shared_ptr<Deck> &deck, std::vector<std::shared_ptr<Gambler>> &players);
+    std::vector<std::shared_ptr<Card>> community_cards_;
 
 private:
     std::shared_ptr<Deck> deck_;
@@ -20,4 +18,7 @@ private:
     void predeal();
     void preflop();
     void flop();
+    void turnAndRiver();
+    void showdown();
+    void payout();
 };

@@ -7,7 +7,7 @@ enum class RoundState : short
 {
     NONE = 0,
     PREDEAL = 1,
-    DEAL = 2, // AKA PREFLOP
+    PREFLOP = 2, // AKA PREFLOP
     FLOP = 3,
     TURN_AND_RIVER = 4,
     SHOWDOWN = 5,
