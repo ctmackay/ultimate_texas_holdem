@@ -27,10 +27,10 @@ void Game::start()
 
         auto r = std::make_shared<Round>(deck, players_);
 
-        // while (r->currentState != Round::RoundState::COMPLETE)
-        // {
-        //     r->go();
-        // }
+        while (r->currentState != RoundState::COMPLETE)
+        {
+            r->go();
+        }
         // roundsPlayed_.push_back(*r);
     }
 }
