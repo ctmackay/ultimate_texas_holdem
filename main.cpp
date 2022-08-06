@@ -27,7 +27,7 @@ int main()
   */
 
   int number_of_players = 0;
-  int number_of_rounds = 2;
+  int number_of_rounds = 1;
   std::vector<std::shared_ptr<Gambler>> gamblers;
 
   if (interactive_mode)

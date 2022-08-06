@@ -7,7 +7,7 @@ const char possiblePips[13] = {'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T',
 Card::Card(char suit, char pip) : suit_(suit), pip_(pip) {}
 void Card::displayCard()
 {
-    std::cout << "[" << pip_ << " " << suit_ << "]";
+    std::cout << "[" << pip_ << " " << suit_ << "]" << std::endl;
 }
 
 Deck::Deck()

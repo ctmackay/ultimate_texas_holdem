@@ -1,5 +1,6 @@
 #include "round.h"
 #include <iostream>
+#include "eval.h"
 
 Round::Round(std::shared_ptr<Deck> &deck, std::vector<std::shared_ptr<Gambler>> &players) : deck_(deck), players_(players) {}
 
@@ -86,6 +87,28 @@ void Round::showdown()
 {
     std::cout << "showdown, players show their cards" << std::endl;
     // evaluate all the hands.
+
+    for (auto &playerPtr : players_)
+    {
+        std::vector<int> first;
+        std::vector<int> second;
+        std::vector<std::shared_ptr<Card>> all_cards;
+
+        first.insert(first.end(), second.begin(), second.end());
+        std::cout << playerPtr->name_ << " has:" << std::endl;
+        for (auto c : playerPtr->cards)
+        {
+            c->displayCard();
+            all_cards.push_back(c);
+        }
+        for (auto c : community_cards_)
+        {
+            all_cards.push_back(c);
+        }
+
+        SimToOmp s;
+        s.evaluate(all_cards);
+    }
 }
 void Round::payout()
 {
@@ -114,6 +137,7 @@ void Round::go()
         break;
     case RoundState::SHOWDOWN:
         std::cout << "showdown. show cards" << std::endl;
+        showdown();
         break;
     case RoundState::PAYOUT:
         std::cout << "pay out players, or collect money" << std::endl;

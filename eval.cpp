@@ -70,20 +70,20 @@ int SimToOmp::evaluate(std::vector<std::shared_ptr<Card>> cards)
     return 0;
 }
 
-int main()
-{
+// int main()
+// {
 
-    auto deck = new Deck();
-    deck->shuffle();
-    std::vector<std::shared_ptr<Card>> card_sample;
+//     auto deck = new Deck();
+//     deck->shuffle();
+//     std::vector<std::shared_ptr<Card>> card_sample;
 
-    for (int i = 0; i < 7; i++)
-    {
-        auto card = deck->giveOne();
-        card->displayCard();
-        card_sample.emplace_back(std::move(card));
-    }
+//     for (int i = 0; i < 7; i++)
+//     {
+//         auto card = deck->giveOne();
+//         card->displayCard();
+//         card_sample.emplace_back(std::move(card));
+//     }
 
-    SimToOmp s;
-    s.evaluate(card_sample);
-}
+//     SimToOmp s;
+//     s.evaluate(card_sample);
+// }
