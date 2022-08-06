@@ -79,4 +79,4 @@ poker simulator
 g++ .\card.cpp .\random_util.cpp .\eval.cpp  .\OMPEval\omp\HandEvaluator.cpp --std=c++17
 
 ### main simulation
-.\game.cpp .\players.cpp .\card.cpp .\round.cpp .\random_util.cpp .\round_state.cpp  main.cpp -o sim.exe --std=c++17; .\sim.exe
+g++ .\game.cpp .\players.cpp .\card.cpp .\round.cpp .\random_util.cpp .\round_state.cpp .\eval.cpp .\OMPEval\omp\HandEvaluator.cpp  main.cpp -o sim.exe --std=c++17; .\sim.exe
