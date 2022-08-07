@@ -14,6 +14,7 @@ void Game::start()
     std::cout << std::endl
               << "Game starting..." << std::endl;
 
+    auto dealer = std::make_shared<Dealer>();
     // start new round
     for (int i = 0; i < numRounds_; i++)
     {
@@ -25,7 +26,7 @@ void Game::start()
         std::cout << "Shuffled:" << std::endl;
         deck->printAll();
 
-        auto r = std::make_shared<Round>(deck, players_);
+        auto r = std::make_shared<Round>(deck, players_, dealer);
 
         while (r->currentState != RoundState::COMPLETE)
         {

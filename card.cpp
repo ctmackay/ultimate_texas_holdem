@@ -1,13 +1,20 @@
 #include "card.h"
 #include <iostream>
-
+#include <string>
 const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
 const char possiblePips[13] = {'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'};
 
 Card::Card(char suit, char pip) : suit_(suit), pip_(pip) {}
+
+std::string Card::getCardString()
+{
+    return '[' + pip_ + " " + suit_ + ']';
+}
+
 void Card::displayCard()
 {
-    std::cout << "[" << pip_ << " " << suit_ << "]" << std::endl;
+    std::cout << "[" << pip_ << " " << suit_ << "]";
+    // std::cout << getCardString();
 }
 
 Deck::Deck()

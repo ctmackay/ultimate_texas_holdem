@@ -12,6 +12,7 @@ public:
     int wallet_ = 0;
 
     // Constructor
+    Player(){};
     Player(std::string name, int wallet)
     {
         name_ = name;
@@ -22,6 +23,8 @@ public:
 
 class Dealer : public Player
 {
+public:
+    Dealer();
 };
 
 class Gambler : public Player

@@ -1,6 +1,11 @@
 #include "players.h"
 #include <iostream>
 
+Dealer::Dealer()
+{
+    std::cout << "dealer created";
+}
+
 void Gambler::prompt_predeal()
 {
     int ante_and_blind = 0;

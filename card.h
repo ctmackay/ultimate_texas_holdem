@@ -8,6 +8,7 @@ public:
     char suit_;
     char pip_;
     Card(char suit, char pip);
+    std::string getCardString();
     void displayCard();
 };
 

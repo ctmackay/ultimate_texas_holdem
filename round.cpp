@@ -2,7 +2,7 @@
 #include <iostream>
 #include "eval.h"
 
-Round::Round(std::shared_ptr<Deck> &deck, std::vector<std::shared_ptr<Gambler>> &players) : deck_(deck), players_(players) {}
+Round::Round(std::shared_ptr<Deck> &deck, std::vector<std::shared_ptr<Gambler>> &players, std::shared_ptr<Dealer> &dealer) : deck_(deck), players_(players), dealer_(dealer) {}
 
 void Round::predeal()
 {
@@ -30,7 +30,15 @@ void Round::preflop()
 
             playerPtr->cards.push_back(std::move(card));
         }
+        // giver dealer 2 cards
+        std::cout << "dealing ";
+        auto card = deck_->cards_.back();
+        deck_->cards_.pop_back();
+        card->displayCard();
+        std::cout << "to the dealer" << std::endl;
+        dealer_->cards.push_back(std::move(card));
     }
+
     // ask players how much they want to bet.
     for (auto &playerPtr : players_)
     {
@@ -85,29 +93,44 @@ void Round::turnAndRiver()
 
 void Round::showdown()
 {
+    SimToOmp s;
+
     std::cout << "showdown, players show their cards" << std::endl;
     // evaluate all the hands.
 
+    // check dealers hand
+    // dealer_->cards
+    std::vector<std::shared_ptr<Card>> all_cards;
+    all_cards.insert(all_cards.end(), dealer_->cards.begin(), dealer_->cards.end());
+    all_cards.insert(all_cards.end(), community_cards_.begin(), community_cards_.end());
+    std::cout << "dealer has: " << std::endl;
+    auto dealer_hand_value = s.evaluate(all_cards);
+    std::cout << std::endl;
+
+    // check players cards
     for (auto &playerPtr : players_)
     {
-        std::vector<int> first;
-        std::vector<int> second;
-        std::vector<std::shared_ptr<Card>> all_cards;
 
-        first.insert(first.end(), second.begin(), second.end());
+        all_cards.clear();
+
+        all_cards.insert(all_cards.end(), playerPtr->cards.begin(), playerPtr->cards.end());
+        all_cards.insert(all_cards.end(), community_cards_.begin(), community_cards_.end());
+
         std::cout << playerPtr->name_ << " has:" << std::endl;
-        for (auto c : playerPtr->cards)
-        {
-            c->displayCard();
-            all_cards.push_back(c);
-        }
-        for (auto c : community_cards_)
-        {
-            all_cards.push_back(c);
-        }
 
-        SimToOmp s;
-        s.evaluate(all_cards);
+        auto player_hand_value = s.evaluate(all_cards);
+        if (player_hand_value > dealer_hand_value)
+        {
+            std::cout << playerPtr->name_ << " has beat the dealer." << std::endl;
+        }
+        else if (player_hand_value == dealer_hand_value)
+        {
+            std::cout << playerPtr->name_ << " has beat tied  dealer." << std::endl;
+        }
+        else
+        {
+            std::cout << playerPtr->name_ << " has lost against the dealer." << std::endl;
+        }
     }
 }
 void Round::payout()

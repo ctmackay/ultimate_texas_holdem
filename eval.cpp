@@ -60,6 +60,7 @@ int SimToOmp::evaluate(std::vector<std::shared_ptr<Card>> cards)
     Hand h = Hand::empty();
     for (auto &cardPtr : cards)
     {
+        cardPtr->displayCard();
         auto c5 = char_to_hand_idx(cardPtr->pip_, cardPtr->suit_);
         h += Hand(c5);
     }
@@ -67,7 +68,7 @@ int SimToOmp::evaluate(std::vector<std::shared_ptr<Card>> cards)
     auto hand_val = eval.evaluate(h);
     std::cout << hand_val << " " << hand_val_to_name(hand_val) << std::endl;
 
-    return 0;
+    return hand_val;
 }
 
 // int main()
