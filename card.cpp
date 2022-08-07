@@ -30,6 +30,7 @@ Deck::Deck()
             cards_.emplace_back(new Card(suit, pip));
         }
     }
+    getDeckLength();
 }
 
 void Deck::printAll()
@@ -53,11 +54,19 @@ void Deck::shuffle()
 void Deck::burnOne()
 {
     cards_.pop_back();
+    getDeckLength();
 }
 
 std::shared_ptr<Card> Deck::giveOne()
 {
     auto card = cards_.back();
     cards_.pop_back();
+    getDeckLength();
     return card;
+}
+
+int Deck::getDeckLength()
+{
+    // std::cout << "There are " << cards_.size() << " cards in the deck" << std::endl;
+    return cards_.size();
 }

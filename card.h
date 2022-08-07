@@ -21,4 +21,5 @@ public:
     void printAll();
     void burnOne();
     std::shared_ptr<Card> giveOne();
+    int getDeckLength();
 };

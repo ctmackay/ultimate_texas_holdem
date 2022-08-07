@@ -21,8 +21,7 @@ void Round::preflop()
     {
         for (auto &playerPtr : players_)
         {
-            auto card = deck_->cards_.back();
-            deck_->cards_.pop_back();
+            auto card = deck_->giveOne();
 
             std::cout << "dealing ";
             card->displayCard();
@@ -32,8 +31,7 @@ void Round::preflop()
         }
         // giver dealer 2 cards
         std::cout << "dealing ";
-        auto card = deck_->cards_.back();
-        deck_->cards_.pop_back();
+        auto card = deck_->giveOne();
         card->displayCard();
         std::cout << "to the dealer" << std::endl;
         dealer_->cards.push_back(std::move(card));
@@ -55,8 +53,7 @@ void Round::flop()
     // then draw 3 cards
     for (int i = 0; i < 3; i++)
     {
-        auto card = deck_->cards_.back();
-        deck_->cards_.pop_back();
+        auto card = deck_->giveOne();
         card->displayCard();
         community_cards_.push_back(std::move(card));
     }
@@ -78,8 +75,7 @@ void Round::turnAndRiver()
     // draw 2 for community card.
     for (int i = 0; i < 2; i++)
     {
-        auto card = deck_->cards_.back();
-        deck_->cards_.pop_back();
+        auto card = deck_->giveOne();
         card->displayCard();
         community_cards_.push_back(std::move(card));
     }
