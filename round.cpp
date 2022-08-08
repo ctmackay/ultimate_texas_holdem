@@ -2,18 +2,6 @@
 #include <iostream>
 #include "eval.h"
 
-void resetPlayer(std::shared_ptr<Gambler> &player)
-{
-    player->cards.clear();
-    player->ante_ = 0;
-    player->bet_ = 0;
-    player->blind_ = 0;
-    player->bet_in_state_ = RoundState::NONE;
-}
-void resetDealer(std::shared_ptr<Dealer> &dealer)
-{
-    dealer->cards.clear();
-}
 int blind_payout(int blind_bet, int hand_strength)
 {
 
@@ -125,8 +113,6 @@ void Round::flop()
 }
 void Round::turnAndRiver()
 {
-    std::cout << "turn and river" << std::endl;
-
     // burn one
     deck_->burnOne();
 
@@ -137,6 +123,9 @@ void Round::turnAndRiver()
         card->displayCard();
         community_cards_.push_back(std::move(card));
     }
+    std::cout << std::endl;
+    std::cout << "final community cards:" << std::endl;
+    printCardVec(community_cards_);
     std::cout << std::endl;
 
     for (auto &playerPtr : players_)
@@ -275,9 +264,10 @@ void Round::showdown()
 
         std::cout << playerPtr->name_ << " wallet balance: " << playerPtr->wallet_ << std::endl;
 
-        resetPlayer(playerPtr);
+        // resetPlayer(playerPtr);
+        playerPtr->resetAfterRoundEnd();
     }
-    resetDealer(dealer_);
+    dealer_->resetAfterRoundEnd();
 }
 
 void Round::payout(std::shared_ptr<Player> &player, int ante, int blind, int bet)

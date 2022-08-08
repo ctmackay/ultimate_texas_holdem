@@ -48,7 +48,7 @@ void Deck::printAll()
 }
 void Deck::shuffle()
 {
-    std::shuffle(std::begin(cards_), std::end(cards_), getRandomEngine());
+    std::shuffle(std::begin(cards_), std::end(cards_), getRandomEngine(true));
 }
 
 void Deck::burnOne()
@@ -69,4 +69,13 @@ int Deck::getDeckLength()
 {
     // std::cout << "There are " << cards_.size() << " cards in the deck" << std::endl;
     return cards_.size();
+}
+
+void printCardVec(std::vector<std::shared_ptr<Card>> &card_vec)
+{
+    for (const auto &cardPtr : card_vec)
+    {
+        cardPtr->displayCard();
+    }
+    std::cout << std::endl;
 }

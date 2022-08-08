@@ -12,6 +12,7 @@
 
 #endif
 
+// # TODO move this to right place. too lazy
 std::string getTripsStrategyStr(TripsStrategy strategy)
 {
     std::string TripsStrategyStr[] = {
@@ -24,7 +25,27 @@ std::string getTripsStrategyStr(TripsStrategy strategy)
     return TripsStrategyStr[val];
 }
 
-constexpr bool wait_for_user_for_next_round = false;
+std::string getBettingStrategy(BettingStrategy strategy)
+{
+    std::string StrategyStr[] = {
+        "RANDOM",
+        "STANDARD",
+        "STANDARD_3x",
+        "STANDARD_MIXED"};
+    int val = static_cast<int>(strategy);
+    return StrategyStr[val];
+}
+
+std::string getAnteStrategy(BlindAnteStrategy strategy)
+{
+    std::string StrategyStr[] = {
+        "RANDOM",
+        "FIXED"};
+    int val = static_cast<int>(strategy);
+    return StrategyStr[val];
+}
+
+constexpr bool wait_for_user_for_next_round = true;
 Game::Game(int numRounds, std::vector<std::shared_ptr<Gambler>> &gamblers)
 {
     numRounds_ = numRounds;
@@ -46,7 +67,7 @@ void Game::start()
         auto deck = std::make_shared<Deck>();
         deck->printAll();
         deck->shuffle();
-        std::cout << "Shuffled:" << std::endl;
+        std::cout << "Deck Shuffled:" << std::endl;
         deck->printAll();
 
         auto r = std::make_shared<Round>(deck, players_, dealer);
@@ -70,16 +91,19 @@ void Game::start()
     }
 
     std::cout << "game finished. overall statistics: \n";
+    int casino_profit = 0;
     for (auto &playerPtr : players_)
     {
+        int player_profit = playerPtr->wallet_ - playerPtr->initial_investment;
+        casino_profit -= player_profit;
+
         std::cout << "======================" << playerPtr->name_ << "======================" << std::endl;
         std::cout << "player strategies" << std::endl;
-        // std::cout << "pre deal strategy: " << playerPtr->predeal_strategy_ << std::endl;
-        // std::cout << "post deal strategy " << playerPtr->strategy_ << std::endl;
+        std::cout << "pre deal strategy: " << getAnteStrategy(playerPtr->predeal_strategy_) << std::endl;
+        std::cout << "post deal strategy " << getBettingStrategy(playerPtr->strategy_) << std::endl;
         std::cout << "trips strategy " << getTripsStrategyStr(playerPtr->trips_strategy_) << std::endl;
 
         std::cout << "player betting patterns" << std::endl;
-
         std::cout << "ante_and_blind_fixed_ " << playerPtr->ante_and_blind_fixed_ << std::endl;
         std::cout << "ante_and_blind_min_ " << playerPtr->ante_and_blind_min_ << std::endl;
         std::cout << "ante_and_bind_max_ " << playerPtr->ante_and_bind_max_ << std::endl;
@@ -93,8 +117,10 @@ void Game::start()
         std::cout << "num trips hit: " << playerPtr->num_trips_hit << std::endl;
         std::cout << "num trips paid: " << playerPtr->num_trips_paid << std::endl;
         std::cout << "trips revenue: " << playerPtr->trips_revenue << std::endl;
-
-        std::cout << "total profit: " << playerPtr->wallet_ - playerPtr->initial_investment << std::endl;
+        std::cout << "trips expenses: " << playerPtr->total_spent_on_trips << std::endl;
+        std::cout << "amount made from normal winning" << player_profit - playerPtr->trips_revenue << std::endl;
+        std::cout << "total profit: " << player_profit << std::endl;
         std::cout << "======================end=======================" << std::endl;
     }
+    std::cout << "casino made $" << casino_profit;
 }

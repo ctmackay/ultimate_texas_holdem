@@ -5,13 +5,13 @@
 #include "round_state.h"
 #include "card.h"
 
-enum class PreDealStrategy : short
+enum class BlindAnteStrategy : short
 {
     RANDOM = 0,
     FIXED = 1,
 };
 
-enum class PlayerStrategy : short
+enum class BettingStrategy : short
 {
     RANDOM = 0,                   // does not care what cards they have
     STANDARD = 1,                 // rule based chart always 4x or check
@@ -40,12 +40,14 @@ public:
     int num_ties = 0;
     int num_trips_hit = 0;
     int num_trips_paid = 0;
+    int total_spent_on_trips = 0;
     int trips_revenue = 0;
+    int total_spent_on_fees = 0;
 
     // player preferences.
-    PlayerStrategy strategy_ = PlayerStrategy::RANDOM;
+    BettingStrategy strategy_ = BettingStrategy::RANDOM;
     TripsStrategy trips_strategy_ = TripsStrategy::RANDOM;
-    PreDealStrategy predeal_strategy_ = PreDealStrategy::RANDOM;
+    BlindAnteStrategy predeal_strategy_ = BlindAnteStrategy::RANDOM;
 
     int ante_and_blind_fixed_ = 5;
     int ante_and_blind_min_ = 5;
@@ -61,13 +63,16 @@ public:
         wallet_ = wallet;
         initial_investment = wallet;
     }
+    virtual void resetAfterRoundEnd() = 0;
     std::vector<std::shared_ptr<Card>> cards;
+    void showHoleCards();
 };
 
 class Dealer : public Player
 {
 public:
     Dealer();
+    void resetAfterRoundEnd();
 };
 
 class Gambler : public Player
@@ -86,4 +91,5 @@ public:
     void prompt_preflop();
     void prompt_flop();
     void prompt_turn_and_river();
+    void resetAfterRoundEnd();
 };

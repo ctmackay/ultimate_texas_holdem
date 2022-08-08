@@ -35,7 +35,12 @@ void testIfRandomNumberGeneratorIsWorking(int min_val, int max_val, int multiple
               << "avg" << x * 1.0 / n << " min " << min << " Max " << max << std::endl;
 }
 
-std::default_random_engine getRandomEngine()
+std::default_random_engine getRandomEngine(bool make_new)
 {
+    if (make_new)
+    {
+        unsigned seed = std::chrono::system_clock::now().time_since_epoch().count() + 1;
+        return std::default_random_engine(seed);
+    }
     return engine;
 }

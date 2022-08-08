@@ -1,9 +1,33 @@
 #include "players.h"
 #include <iostream>
 
+void Player::showHoleCards()
+{
+    std::cout << "You are holding: " << std::endl;
+    for (auto &card : cards)
+    {
+        card->displayCard();
+    }
+    std::cout << std::endl;
+}
+
 Dealer::Dealer()
 {
     std::cout << "dealer created";
+}
+
+void Dealer::resetAfterRoundEnd()
+{
+    cards.clear();
+}
+
+void Gambler::resetAfterRoundEnd()
+{
+    cards.clear();
+    ante_ = 0;
+    bet_ = 0;
+    blind_ = 0;
+    bet_in_state_ = RoundState::NONE;
 }
 
 void Gambler::prompt_predeal()
@@ -11,7 +35,7 @@ void Gambler::prompt_predeal()
     int ante_and_blind = 0;
     if (simulation_mode_)
     {
-        if (predeal_strategy_ == PreDealStrategy::RANDOM)
+        if (predeal_strategy_ == BlindAnteStrategy::RANDOM)
         {
             ante_and_blind = generateRandomInteger(ante_and_blind_min_, ante_and_bind_max_, 5);
         }
@@ -40,14 +64,26 @@ void Gambler::prompt_predeal()
             // uniform random shuld make this work.
             auto random_choice = generateRandomInteger(0, 100, 1);
             if (random_choice < probability_player_will_bet_trips_)
+            {
                 trips_ = trips_fixed_amount_;
+            }
+            else
+            {
+                trips_ = 0;
+            }
             break;
         }
         case TripsStrategy::OCCASSIONALLY_RANDOM:
         {
             auto random_choice = generateRandomInteger(0, 100, 1);
             if (random_choice < probability_player_will_bet_trips_)
+            {
                 trips_ = generateRandomInteger(0, 100, 5);
+            }
+            else
+            {
+                trips_ = 0;
+            }
             break;
         }
         }
@@ -67,10 +103,12 @@ void Gambler::prompt_predeal()
               << " and trips: " << trips_ << std::endl;
 
     int total_spent_predeal = ante_and_blind * 2 + trips_;
+    total_spent_on_trips += trips_;
     wallet_ -= total_spent_predeal;
 }
 void Gambler::prompt_preflop()
 {
+
     int multiplier = 1;
     // 0x, 3x, or 4x
     int post_deal_options[3] = {0, 3, 4};
@@ -81,7 +119,9 @@ void Gambler::prompt_preflop()
     }
     else
     {
-        while (multiplier != 0 || multiplier != 3 || multiplier != 4)
+        showHoleCards();
+
+        while (multiplier != 0 && multiplier != 3 && multiplier != 4)
         {
             std::cout << "enter preflop multipler (0x, 3x, or 4x): ";
             std::cin >> multiplier;
@@ -120,9 +160,10 @@ void Gambler::prompt_flop()
     }
     else
     {
-        while (multiplier != 0 || multiplier != 2)
+        showHoleCards();
+        while (multiplier != 0 && multiplier != 2)
         {
-            std::cout << "enter preflop multipler (0x, 2x): ";
+            std::cout << "enter bet multipler (0x, 2x): ";
             std::cin >> multiplier;
         }
     }
@@ -142,6 +183,7 @@ void Gambler::prompt_turn_and_river()
         std::cout << name_ << " already bet in round " << getRoundName(bet_in_state_) << " skipping turn" << std::endl;
         return;
     }
+
     int multiplier = 999;
     // 0x, 1x
     int flop_options[3] = {0, 1};
@@ -152,9 +194,10 @@ void Gambler::prompt_turn_and_river()
     }
     else
     {
-        while (multiplier != 0 || multiplier != 2)
+        showHoleCards();
+        while (multiplier != 0 && multiplier != 1)
         {
-            std::cout << "enter preflop multipler (0x, 1x): ";
+            std::cout << "fold or bet 1x? (0, 1): ";
             std::cin >> multiplier;
         }
     }

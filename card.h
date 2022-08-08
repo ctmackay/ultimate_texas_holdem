@@ -2,6 +2,7 @@
 #include <vector>
 #include <memory>
 #include "random_util.h"
+
 class Card
 {
 public:
@@ -23,3 +24,5 @@ public:
     std::shared_ptr<Card> giveOne();
     int getDeckLength();
 };
+
+void printCardVec(std::vector<std::shared_ptr<Card>> &card_vec);
