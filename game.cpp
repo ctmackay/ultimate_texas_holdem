@@ -12,6 +12,18 @@
 
 #endif
 
+std::string getTripsStrategyStr(TripsStrategy strategy)
+{
+    std::string TripsStrategyStr[] = {
+        "RANDOM",
+        "FIXED",
+        "NEVER",
+        "OCCASSIONALLY_RANDOM",
+        "OCCASSIONALLY_FIXED"};
+    int val = static_cast<int>(strategy);
+    return TripsStrategyStr[val];
+}
+
 constexpr bool wait_for_user_for_next_round = false;
 Game::Game(int numRounds, std::vector<std::shared_ptr<Gambler>> &gamblers)
 {
@@ -60,11 +72,29 @@ void Game::start()
     std::cout << "game finished. overall statistics: \n";
     for (auto &playerPtr : players_)
     {
-        std::cout << playerPtr->name_ << std::endl;
+        std::cout << "======================" << playerPtr->name_ << "======================" << std::endl;
+        std::cout << "player strategies" << std::endl;
+        // std::cout << "pre deal strategy: " << playerPtr->predeal_strategy_ << std::endl;
+        // std::cout << "post deal strategy " << playerPtr->strategy_ << std::endl;
+        std::cout << "trips strategy " << getTripsStrategyStr(playerPtr->trips_strategy_) << std::endl;
+
+        std::cout << "player betting patterns" << std::endl;
+
+        std::cout << "ante_and_blind_fixed_ " << playerPtr->ante_and_blind_fixed_ << std::endl;
+        std::cout << "ante_and_blind_min_ " << playerPtr->ante_and_blind_min_ << std::endl;
+        std::cout << "ante_and_bind_max_ " << playerPtr->ante_and_bind_max_ << std::endl;
+        std::cout << "trips_fixed_amount_ " << playerPtr->trips_fixed_amount_ << std::endl;
+        std::cout << "probability_player_will_bet_trips_ " << playerPtr->probability_player_will_bet_trips_ << std::endl;
+
+        std::cout << "win rate:" << std::endl;
         std::cout << "num wins: " << playerPtr->number_wins << std::endl;
         std::cout << "num ties: " << playerPtr->num_ties << std::endl;
         std::cout << "num losses: " << playerPtr->number_losses << std::endl;
-        std::cout << "num trips hit: " << playerPtr->num_trips_paid << std::endl;
+        std::cout << "num trips hit: " << playerPtr->num_trips_hit << std::endl;
+        std::cout << "num trips paid: " << playerPtr->num_trips_paid << std::endl;
+        std::cout << "trips revenue: " << playerPtr->trips_revenue << std::endl;
+
         std::cout << "total profit: " << playerPtr->wallet_ - playerPtr->initial_investment << std::endl;
+        std::cout << "======================end=======================" << std::endl;
     }
 }

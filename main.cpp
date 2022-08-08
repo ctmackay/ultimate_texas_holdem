@@ -37,11 +37,42 @@ int main()
   else
   {
     std::cout << "starting in autonomous mode" << std::endl;
-    for (int i = 1; i < number_of_players + 1; i++)
+
     {
-      auto player_name = "Player_" + std::to_string(i);
+      auto player_name = "Player_Fixed_trips";
       int buy_in = 1000000;
-      gamblers.emplace_back(new Gambler(player_name, buy_in));
+      auto g = new Gambler(player_name, buy_in);
+      g->trips_strategy_ = TripsStrategy::FIXED;
+      gamblers.emplace_back(g);
+    }
+    {
+      auto player_name = "Player_NEVER";
+      int buy_in = 1000000;
+      auto g = new Gambler(player_name, buy_in);
+      g->trips_strategy_ = TripsStrategy::NEVER;
+      gamblers.emplace_back(g);
+    }
+
+    {
+      auto player_name = "Player_random_trips";
+      int buy_in = 1000000;
+      auto g = new Gambler(player_name, buy_in);
+      g->trips_strategy_ = TripsStrategy::RANDOM;
+      gamblers.emplace_back(g);
+    }
+    {
+      auto player_name = "Player_OCASSIONALLY_FIXED";
+      int buy_in = 1000000;
+      auto g = new Gambler(player_name, buy_in);
+      g->trips_strategy_ = TripsStrategy::OCASSIONALLY_FIXED;
+      gamblers.emplace_back(g);
+    }
+    {
+      auto player_name = "Player_OCCASSIONALLY_RANDOM";
+      int buy_in = 1000000;
+      auto g = new Gambler(player_name, buy_in);
+      g->trips_strategy_ = TripsStrategy::OCCASSIONALLY_RANDOM;
+      gamblers.emplace_back(g);
     }
   }
 

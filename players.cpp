@@ -11,8 +11,46 @@ void Gambler::prompt_predeal()
     int ante_and_blind = 0;
     if (simulation_mode_)
     {
-        ante_and_blind = generateRandomInteger(5, 100, 5);
-        trips_ = generateRandomInteger(0, 100, 5);
+        if (predeal_strategy_ == PreDealStrategy::RANDOM)
+        {
+            ante_and_blind = generateRandomInteger(ante_and_blind_min_, ante_and_bind_max_, 5);
+        }
+        else
+        {
+            ante_and_blind = ante_and_blind_fixed_;
+        }
+
+        switch (trips_strategy_)
+        {
+        case TripsStrategy::RANDOM:
+            trips_ = generateRandomInteger(0, 100, 5);
+            break;
+        case TripsStrategy::FIXED:
+            trips_ = trips_fixed_amount_;
+            break;
+        case TripsStrategy::NEVER:
+            trips_ = 0;
+            break;
+        case TripsStrategy::OCASSIONALLY_FIXED:
+        { // create tiny scope here
+            // generate number from 0 - 100,
+            // if number falls within their probabilty of betting,
+            // that means they will bet
+            // eg. bet chance of 90%, and number is 0-90, then they will bet.
+            // uniform random shuld make this work.
+            auto random_choice = generateRandomInteger(0, 100, 1);
+            if (random_choice < probability_player_will_bet_trips_)
+                trips_ = trips_fixed_amount_;
+            break;
+        }
+        case TripsStrategy::OCCASSIONALLY_RANDOM:
+        {
+            auto random_choice = generateRandomInteger(0, 100, 1);
+            if (random_choice < probability_player_will_bet_trips_)
+                trips_ = generateRandomInteger(0, 100, 5);
+            break;
+        }
+        }
     }
     else
     {

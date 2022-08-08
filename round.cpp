@@ -259,7 +259,12 @@ void Round::showdown()
             int trips_payout_val = trips_payout(playerPtr->trips_, player_hand_rank);
             std::cout << "trips payout" << trips_payout_val << std::endl;
             total_payout_to_player += trips_payout_val;
-            playerPtr->num_trips_paid += 1;
+            if (trips_payout_val > 0)
+            {
+                playerPtr->num_trips_paid += 1;
+            }
+            playerPtr->num_trips_hit += 1;
+            playerPtr->trips_revenue += trips_payout_val;
         }
 
         // pay the player
