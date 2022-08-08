@@ -21,5 +21,5 @@ private:
     void flop();
     void turnAndRiver();
     void showdown();
-    void payout();
+    void payout(std::shared_ptr<Player> &player, int ante, int blind, int bet);
 };

@@ -15,6 +15,8 @@ class SimToOmp
 {
 public:
     int evaluate(std::vector<std::shared_ptr<Card>> cards);
+    int hand_rank(int hand_value);
+    bool isRoyalFlush(int hand_value);
 
 private:
     HandEvaluator eval;

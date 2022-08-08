@@ -10,7 +10,10 @@ class Player
 public:
     std::string name_;
     int wallet_ = 0;
-
+    // int number_wins = 0;
+    // int number_losses = 0;
+    // int num_ties = 0;
+    // int num_trips_paid = 0;
     // Constructor
     Player(){};
     Player(std::string name, int wallet)

@@ -39,9 +39,14 @@ std::unordered_map<int, std::string> hand_rank_to_name_map = {
     {9, "Straight Flush"},
 };
 
+int get_hand_rank(int hand_value)
+{
+    return std::floor(hand_value / 4096);
+}
+
 std::string hand_val_to_name(int hand_value)
 {
-    return hand_rank_to_name_map[std::floor(hand_value / 4096)];
+    return hand_rank_to_name_map[get_hand_rank(hand_value)];
 }
 
 int char_to_hand_idx(char pip, char suit)
@@ -69,6 +74,15 @@ int SimToOmp::evaluate(std::vector<std::shared_ptr<Card>> cards)
     std::cout << hand_val << " " << hand_val_to_name(hand_val) << std::endl;
 
     return hand_val;
+}
+int SimToOmp::hand_rank(int hand_value)
+{
+    return get_hand_rank(hand_value);
+}
+
+bool SimToOmp::isRoyalFlush(int hand_value)
+{
+    return hand_value == 36874;
 }
 
 // int main()

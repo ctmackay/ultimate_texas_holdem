@@ -2,6 +2,17 @@
 #include <iostream>
 #include <memory>
 
+#ifdef __unix__ /* __unix__ is usually defined by compilers targeting Unix systems */
+
+#define OS_Windows 0
+
+#elif defined(_WIN32) || defined(WIN32) /* _Win32 is usually defined by compilers targeting 32 or   64 bit Windows systems */
+
+#define OS_Windows 1
+
+#endif
+
+constexpr bool wait_for_user_for_next_round = false;
 Game::Game(int numRounds, std::vector<std::shared_ptr<Gambler>> &gamblers)
 {
     numRounds_ = numRounds;
@@ -32,6 +43,17 @@ void Game::start()
         {
             r->go();
         }
-        // roundsPlayed_.push_back(*r);
+
+        if (wait_for_user_for_next_round)
+        {
+            if (OS_Windows)
+            {
+                system("pause");
+            }
+            else
+            {
+                system("read");
+            }
+        }
     }
 }

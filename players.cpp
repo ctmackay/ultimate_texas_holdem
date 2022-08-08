@@ -27,6 +27,9 @@ void Gambler::prompt_predeal()
     ante_ = ante_and_blind;
     std::cout << name_ << " blind and ante: " << ante_and_blind
               << " and trips: " << trips_ << std::endl;
+
+    int total_spent_predeal = ante_and_blind * 2 + trips_;
+    wallet_ -= total_spent_predeal;
 }
 void Gambler::prompt_preflop()
 {
@@ -49,16 +52,17 @@ void Gambler::prompt_preflop()
     bet_ = multiplier * blind_;
     if (bet_ != 0)
     {
-        std::cout << "player did bet something" << std::endl;
         bet_in_state_ = RoundState::PREFLOP;
     }
-    else
-    {
-        std::cout << "USER DID NOT BET ANYTHIGN! HAHA" << getRoundName(bet_in_state_) << std::endl;
-        bet_in_state_ = RoundState::NONE;
-        std::cout << "reset state due to bug." << std::endl;
-    }
+    // else
+    // {
+    //     std::cout << "USER DID NOT BET ANYTHIGN! HAHA" << getRoundName(bet_in_state_) << std::endl;
+    //     // bet_in_state_ = RoundState::NONE;
+    //     // std::cout << "reset state due to bug." << std::endl;
+    // }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << std::endl;
+
+    wallet_ -= bet_;
 }
 
 void Gambler::prompt_flop()
@@ -90,6 +94,7 @@ void Gambler::prompt_flop()
         bet_in_state_ = RoundState::FLOP;
     }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in flop phase" << std::endl;
+    wallet_ -= bet_;
 }
 
 void Gambler::prompt_turn_and_river()
@@ -120,5 +125,6 @@ void Gambler::prompt_turn_and_river()
     {
         bet_in_state_ = RoundState::FLOP;
     }
-    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in flop phase" << std::endl;
+    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in turn and river phase" << std::endl;
+    wallet_ -= bet_;
 }
