@@ -5,21 +5,24 @@
 #include "round_state.h"
 #include "card.h"
 
+// #TODO add player strategy
 class Player
 {
 public:
     std::string name_;
+    int initial_investment = 0;
     int wallet_ = 0;
-    // int number_wins = 0;
-    // int number_losses = 0;
-    // int num_ties = 0;
-    // int num_trips_paid = 0;
+    int number_wins = 0;
+    int number_losses = 0;
+    int num_ties = 0;
+    int num_trips_paid = 0;
     // Constructor
     Player(){};
     Player(std::string name, int wallet)
     {
         name_ = name;
         wallet_ = wallet;
+        initial_investment = wallet;
     }
     std::vector<std::shared_ptr<Card>> cards;
 };

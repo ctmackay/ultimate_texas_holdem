@@ -10,7 +10,7 @@ bool interactive_mode = false;
 int main()
 {
   int number_of_players = 1;
-  int number_of_rounds = 500;
+  int number_of_rounds = 100;
   std::vector<std::shared_ptr<Gambler>> gamblers;
 
   if (interactive_mode)

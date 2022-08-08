@@ -230,6 +230,8 @@ void Round::showdown()
 
             // e.g. player has high card better than dealer.
             // only the play bet is paid. nothing else (except trips calculated later)
+
+            playerPtr->number_wins += 1;
         }
         else if (player_hand_value == dealer_hand_value)
         {
@@ -242,11 +244,13 @@ void Round::showdown()
             total_payout_to_player += playerPtr->blind_;
             total_payout_to_player += playerPtr->ante_;
             total_payout_to_player += playerPtr->bet_;
+            playerPtr->num_ties += 1;
         }
         else
         {
             std::cout << playerPtr->name_ << " has lost against the dealer." << std::endl;
             // lose everything except checking trips.
+            playerPtr->number_losses += 1;
         }
         // check trips
         if (player_hand_rank > 3)
@@ -255,6 +259,7 @@ void Round::showdown()
             int trips_payout_val = trips_payout(playerPtr->trips_, player_hand_rank);
             std::cout << "trips payout" << trips_payout_val << std::endl;
             total_payout_to_player += trips_payout_val;
+            playerPtr->num_trips_paid += 1;
         }
 
         // pay the player

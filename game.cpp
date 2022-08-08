@@ -56,4 +56,15 @@ void Game::start()
             }
         }
     }
+
+    std::cout << "game finished. overall statistics: \n";
+    for (auto &playerPtr : players_)
+    {
+        std::cout << playerPtr->name_ << std::endl;
+        std::cout << "num wins: " << playerPtr->number_wins << std::endl;
+        std::cout << "num ties: " << playerPtr->num_ties << std::endl;
+        std::cout << "num losses: " << playerPtr->number_losses << std::endl;
+        std::cout << "num trips hit: " << playerPtr->num_trips_paid << std::endl;
+        std::cout << "total profit: " << playerPtr->wallet_ - playerPtr->initial_investment << std::endl;
+    }
 }
