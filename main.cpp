@@ -15,22 +15,22 @@ int main()
 
   if (interactive_mode)
   {
-    // cout << "hello. welcome to the ultimate texas holdem sim" << endl;
+    cout << "hello. welcome to the ultimate texas holdem sim" << endl;
     // cout << "enter number of players: ";
     // cin >> number_of_players;
 
-    // cout << endl
-    //      << "enter number of rounds: ";
-    // cin >> number_of_rounds;
+    cout << endl
+         << "enter number of rounds: ";
+    cin >> number_of_rounds;
 
     for (int i = 1; i < number_of_players + 1; i++)
     {
       string playername = "Charles";
       int buyin = 500;
-      // cout << "enter name for player #" << i << ": ";
-      // cin >> playername;
-      // cout << " enter buyin for player " << playername << ": ";
-      // cin >> buyin;
+      cout << "enter name for player #" << i << ": ";
+      cin >> playername;
+      cout << " enter buyin for player " << playername << ": ";
+      cin >> buyin;
 
       auto g = new Gambler(playername, buyin);
       g->simulation_mode_ = false;

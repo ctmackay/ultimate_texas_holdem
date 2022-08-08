@@ -208,4 +208,7 @@ void Gambler::prompt_turn_and_river()
     }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in turn and river phase" << std::endl;
     wallet_ -= bet_;
+
+    // #TODO if they surrender, they can no longer beat the dealer no matter what.
+    // skip the checking with dealer phase.
 }
