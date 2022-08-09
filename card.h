@@ -25,4 +25,6 @@ public:
     int getDeckLength();
 };
 
+using CardVec = std::vector<std::shared_ptr<Card>>;
+
 void printCardVec(std::vector<std::shared_ptr<Card>> &card_vec);

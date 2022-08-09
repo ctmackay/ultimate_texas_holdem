@@ -85,20 +85,78 @@ bool SimToOmp::isRoyalFlush(int hand_value)
     return hand_value == 36874;
 }
 
+void evaluate_all_possible_hole_cards()
+{
+    SimToOmp s;
+    std::vector<char> possiblePips = {'2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'};
+    std::reverse(possiblePips.begin(), possiblePips.end());
+
+    int values[13][13];
+    int hand_strength = 0;
+
+    for (int i = 0; i < 13; i++)
+    {
+        auto p1 = possiblePips[i];
+        auto suit1 = 'C';
+        auto suit2 = 'S';
+        for (int j = 0; j < 13; j++)
+        {
+            std::vector<std::shared_ptr<Card>> hole_cards;
+            auto p2 = possiblePips[j];
+            if (j == i)
+            {
+                // POCKET PAIR
+                hole_cards.emplace_back(new Card(suit1, p1));
+                hole_cards.emplace_back(new Card(suit2, p2));
+                hand_strength = s.evaluate(hole_cards);
+                std::cout << p1 << p2 << "  ";
+            }
+            else if (j > i)
+            {
+                // SUITED
+                hole_cards.emplace_back(new Card(suit1, p1));
+                hole_cards.emplace_back(new Card(suit1, p2));
+                hand_strength = s.evaluate(hole_cards);
+                std::cout << p1 << p2 << "s ";
+            }
+            else
+            {
+                /// OFFSUIT
+                hole_cards.emplace_back(new Card(suit1, p1));
+                hole_cards.emplace_back(new Card(suit2, p2));
+                hand_strength = s.evaluate(hole_cards);
+                std::cout << p1 << p2 << "o ";
+            }
+            values[i][j] = hand_strength;
+        }
+        std::cout << std::endl;
+    }
+    std::cout << std::endl;
+
+    for (int i = 0; i < 13; i++)
+    {
+        for (int j = 0; j < 13; j++)
+        {
+            std::cout << values[i][j] << " ";
+        }
+        std::cout << std::endl;
+    }
+}
+
 // int main()
 // {
+//     evaluate_all_possible_hole_cards();
+//     // auto deck = new Deck();
+//     // deck->shuffle();
+//     // std::vector<std::shared_ptr<Card>> card_sample;
 
-//     auto deck = new Deck();
-//     deck->shuffle();
-//     std::vector<std::shared_ptr<Card>> card_sample;
+//     // for (int i = 0; i < 7; i++)
+//     // {
+//     //     auto card = deck->giveOne();
+//     //     card->displayCard();
+//     //     card_sample.emplace_back(std::move(card));
+//     // }
 
-//     for (int i = 0; i < 7; i++)
-//     {
-//         auto card = deck->giveOne();
-//         card->displayCard();
-//         card_sample.emplace_back(std::move(card));
-//     }
-
-//     SimToOmp s;
-//     s.evaluate(card_sample);
+//     // SimToOmp s;
+//     // s.evaluate(card_sample);
 // }

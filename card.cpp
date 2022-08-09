@@ -19,6 +19,7 @@ void Card::displayCard()
 
 Deck::Deck()
 {
+    cards_.reserve(52);
     std::cout << "Preparing deck..." << std::endl;
     for (int i = 0; i < 4; i++)
     {
