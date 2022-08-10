@@ -85,6 +85,41 @@ bool SimToOmp::isRoyalFlush(int hand_value)
     return hand_value == 36874;
 }
 
+void print_starting_hand_matrix()
+{
+    std::vector<char> possiblePips = {'2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'};
+    std::reverse(possiblePips.begin(), possiblePips.end());
+
+    for (int i = 0; i < 13; i++)
+    {
+        auto p1 = possiblePips[i];
+        auto suit1 = 'C';
+        auto suit2 = 'S';
+        for (int j = 0; j < 13; j++)
+        {
+            auto p2 = possiblePips[j];
+            if (j == i)
+            {
+                // POCKET PAIR
+                std::cout << p1 << p2 << "  ";
+            }
+            else if (j > i)
+            {
+                // SUITED
+                std::cout << p1 << p2 << "s ";
+            }
+            else
+            {
+                /// OFFSUIT
+                std::cout << p1 << p2 << "o ";
+            }
+        }
+        std::cout << std::endl;
+    }
+    std::cout << std::endl;
+
+
+}
 void evaluate_all_possible_hole_cards()
 {
     SimToOmp s;
@@ -145,7 +180,8 @@ void evaluate_all_possible_hole_cards()
 
 // int main()
 // {
-//     evaluate_all_possible_hole_cards();
+//     // evaluate_all_possible_hole_cards();3
+//     print_starting_hand_matrix();
 //     // auto deck = new Deck();
 //     // deck->shuffle();
 //     // std::vector<std::shared_ptr<Card>> card_sample;
