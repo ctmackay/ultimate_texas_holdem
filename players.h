@@ -47,7 +47,7 @@ public:
     int total_spent_on_fees = 0;
 
     // player preferences.
-    BettingStrategy strategy_;
+    std::shared_ptr<BettingStrategy> betting_strategy_;
     TripsStrategy trips_strategy_ = TripsStrategy::RANDOM;
     BlindAnteStrategy predeal_strategy_ = BlindAnteStrategy::FIXED;
 
@@ -64,12 +64,7 @@ public:
 
     // Constructor
     Player(){};
-    Player(std::string name, int wallet)
-    {
-        name_ = name;
-        wallet_ = wallet;
-        initial_investment = wallet;
-    }
+    Player(std::string name, int wallet, std::shared_ptr<BettingStrategy> betting_strategy) : name_(name), wallet_(wallet), betting_strategy_(betting_strategy), initial_investment(wallet) {}
     virtual void resetAfterRoundEnd() = 0;
     std::vector<std::shared_ptr<Card>> cards;
     void showHoleCards();
@@ -86,7 +81,7 @@ class Gambler : public Player
 {
 public:
     // Constructor
-    Gambler(std::string name, int buy_in) : Player(name, buy_in) {}
+    Gambler(std::string name, int buy_in, std::shared_ptr<BettingStrategy> betting_strategy) : Player(name, buy_in, betting_strategy) {}
     int bet_ = 0;
     int ante_;
     int blind_;

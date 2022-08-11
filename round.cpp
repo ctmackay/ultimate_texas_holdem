@@ -75,13 +75,13 @@ void Round::preflop()
         dealer_->cards.push_back(std::move(card));
     }
 
-    std::cout<<"dealer has "<<std::endl;
+    std::cout << "dealer has " << std::endl;
     dealer_->showHoleCards();
 
     // ask players how much they want to bet.
     for (auto &playerPtr : players_)
     {
-        std::cout<<playerPtr->name_<< " has :"<<std::endl;
+        std::cout << playerPtr->name_ << " has :" << std::endl;
         playerPtr->showHoleCards();
         playerPtr->prompt_preflop();
     }

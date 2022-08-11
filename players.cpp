@@ -108,7 +108,7 @@ void Gambler::prompt_preflop()
     // 0x, 3x, or 4x
     if (simulation_mode_)
     {
-        multiplier = strategy_.makePreflopDecision();
+        multiplier = betting_strategy_->makePreflopDecision();
     }
     else
     {
@@ -140,7 +140,7 @@ void Gambler::prompt_flop(CardVec &community_cards)
     int multiplier = 1;
     if (simulation_mode_)
     {
-       multiplier = strategy_.makeFlopDecision(community_cards);
+        multiplier = betting_strategy_->makeFlopDecision(community_cards);
     }
     else
     {
@@ -174,7 +174,7 @@ void Gambler::prompt_turn_and_river(CardVec &community_cards)
     // 0x, 1x
     if (simulation_mode_)
     {
-        multiplier = strategy_.makeTurnAndRiverDecision(community_cards);
+        multiplier = betting_strategy_->makeTurnAndRiverDecision(community_cards);
     }
     else
     {
@@ -191,11 +191,10 @@ void Gambler::prompt_turn_and_river(CardVec &community_cards)
         bet_in_state_ = RoundState::TURN_AND_RIVER;
         bet_on_river_++;
     }
-    else{
+    else
+    {
         num_times_folded_++;
     }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in turn and river phase" << std::endl;
     wallet_ -= bet_;
-
-
 }

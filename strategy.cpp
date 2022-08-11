@@ -39,28 +39,14 @@ constexpr int std_bet_strategy_matrix[13][13] = {
     {4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4}, // 2 12
 };
 
-
-// Todo make this base class more interesting.
 void BettingStrategy::setHoleCards(CardVec &hole_cards)
 {
     hole_cards_ = hole_cards;
 }
-int BettingStrategy::makePreflopDecision(){
-    std::cout<<"using shit strategy. this is a bug."<<std::endl;
-    return 0;
-}
-int BettingStrategy::makeFlopDecision(CardVec &community_cards)
-{
-    return 0;
-}
-int BettingStrategy::makeTurnAndRiverDecision(CardVec &community_cards)
-{
-    return 1;
-}
 
 int StandardStrategy::makePreflopDecision()
 {
-
+    std::cout << "making preflop decision..." << std::endl;
     auto c1 = hole_cards_.back();
     auto c2 = hole_cards_.front();
 
@@ -148,8 +134,6 @@ int StandardStrategy::makeTurnAndRiverDecision(CardVec &community_cards)
     return 0;
 }
 
-
-
 int RandomStrategy::makePreflopDecision()
 {
     int selector = generateRandomInteger(0, 2, 1);
@@ -167,8 +151,6 @@ int RandomStrategy::makeTurnAndRiverDecision(CardVec &community_cards)
     int selector = generateRandomInteger(0, 1, 1);
     return river_bet_options[selector];
 }
-
-
 
 void test_hole_cards()
 {

@@ -8,10 +8,10 @@ class BettingStrategy
 {
 public:
     std::string name = "BettingStrategy";
-    virtual int makePreflopDecision();
-    virtual int makeFlopDecision(CardVec &community_cards);
-    virtual int makeTurnAndRiverDecision(CardVec &community_cards);
-    void setHoleCards(CardVec& hole_cards);
+    virtual int makePreflopDecision() = 0;
+    virtual int makeFlopDecision(CardVec &community_cards) = 0;
+    virtual int makeTurnAndRiverDecision(CardVec &community_cards) = 0;
+    void setHoleCards(CardVec &hole_cards);
 
 protected:
     CardVec hole_cards_;
@@ -33,7 +33,6 @@ public:
 private:
     SimToOmp evaluator_;
 };
-
 
 // TODO fill in random strategy
 class RandomStrategy : public BettingStrategy

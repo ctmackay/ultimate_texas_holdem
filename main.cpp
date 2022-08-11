@@ -33,7 +33,7 @@ int main()
       cout << " enter buyin for player " << playername << ": ";
       cin >> buyin;
 
-      auto g = new Gambler(playername, buyin);
+      auto g = new Gambler(playername, buyin, nullptr);
       g->simulation_mode_ = false;
       gamblers.emplace_back(std::move(g));
     }
@@ -42,14 +42,15 @@ int main()
   {
     std::cout << "starting in autonomous mode" << std::endl;
 
-    auto g = new Gambler("random_better", 1000000);
+    auto random_strat = std::make_shared<RandomStrategy>();
+    auto g = new Gambler("random_better", 1000000, std::move(random_strat));
     g->simulation_mode_ = true;
-    g->strategy_ = RandomStrategy();
     gamblers.emplace_back(std::move(g));
 
-    auto g2 = new Gambler("standard_better", 1000000);
+    auto standard_strat = std::make_shared<StandardStrategy>();
+    auto g2 = new Gambler("standard_better", 1000000, std::move(standard_strat));
+
     g2->simulation_mode_ = true;
-    g2->strategy_ = StandardStrategy();
     gamblers.emplace_back(std::move(g2));
   }
 
