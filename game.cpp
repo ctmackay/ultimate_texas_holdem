@@ -25,7 +25,6 @@ std::string getTripsStrategyStr(TripsStrategy strategy)
     return TripsStrategyStr[val];
 }
 
-
 std::string getAnteStrategy(BlindAnteStrategy strategy)
 {
     std::string StrategyStr[] = {
@@ -35,7 +34,7 @@ std::string getAnteStrategy(BlindAnteStrategy strategy)
     return StrategyStr[val];
 }
 
-constexpr bool wait_for_user_for_next_round = true;
+constexpr bool wait_for_user_for_next_round = false;
 Game::Game(int numRounds, std::vector<std::shared_ptr<Gambler>> &gamblers)
 {
     numRounds_ = numRounds;

@@ -11,7 +11,7 @@ bool interactive_mode = false;
 int main()
 {
   int number_of_players = 1;
-  int number_of_rounds = 5;
+  int number_of_rounds = 500;
   std::vector<std::shared_ptr<Gambler>> gamblers;
 
   if (interactive_mode)
@@ -60,46 +60,3 @@ int main()
 
   return 0;
 }
-
-
-
-/*
-
-
-    {
-      auto player_name = "Player_Fixed_trips";
-      int buy_in = 1000000;
-      auto g = new Gambler(player_name, buy_in);
-      g->trips_strategy_ = TripsStrategy::FIXED;
-      gamblers.emplace_back(std::move(g));
-    }
-    {
-      auto player_name = "Player_NEVER";
-      int buy_in = 1000000;
-      auto g = new Gambler(player_name, buy_in);
-      g->trips_strategy_ = TripsStrategy::NEVER;
-      gamblers.emplace_back(std::move(g));
-    }
-
-    {
-      auto player_name = "Player_random_trips";
-      int buy_in = 1000000;
-      auto g = new Gambler(player_name, buy_in);
-      g->trips_strategy_ = TripsStrategy::RANDOM;
-      gamblers.emplace_back(std::move(g));
-    }
-    {
-      auto player_name = "Player_OCASSIONALLY_FIXED";
-      int buy_in = 1000000;
-      auto g = new Gambler(player_name, buy_in);
-      g->trips_strategy_ = TripsStrategy::OCASSIONALLY_FIXED;
-      gamblers.emplace_back(std::move(g));
-    }
-    {
-      auto player_name = "Player_OCCASSIONALLY_RANDOM";
-      int buy_in = 1000000;
-      auto g = new Gambler(player_name, buy_in);
-      g->trips_strategy_ = TripsStrategy::OCCASSIONALLY_RANDOM;
-      gamblers.emplace_back(std::move(g));
-    }
-    */

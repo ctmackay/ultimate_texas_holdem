@@ -108,6 +108,7 @@ void Gambler::prompt_preflop()
     // 0x, 3x, or 4x
     if (simulation_mode_)
     {
+        betting_strategy_->setHoleCards(cards); // don't forget to do this or else segfault.
         multiplier = betting_strategy_->makePreflopDecision();
     }
     else

@@ -48,7 +48,7 @@ public:
 
     // player preferences.
     std::shared_ptr<BettingStrategy> betting_strategy_;
-    TripsStrategy trips_strategy_ = TripsStrategy::RANDOM;
+    TripsStrategy trips_strategy_ = TripsStrategy::FIXED;
     BlindAnteStrategy predeal_strategy_ = BlindAnteStrategy::FIXED;
 
     int ante_and_blind_fixed_ = 10;
