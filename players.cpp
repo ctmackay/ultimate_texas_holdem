@@ -123,6 +123,7 @@ void Gambler::prompt_preflop()
     if (bet_ != 0)
     {
         bet_in_state_ = RoundState::PREFLOP;
+        bet_on_preflop_++;
     }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << std::endl;
 
@@ -155,6 +156,7 @@ void Gambler::prompt_flop(CardVec &community_cards)
     if (bet_ != 0)
     {
         bet_in_state_ = RoundState::FLOP;
+        bet_on_flop_++;
     }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in flop phase" << std::endl;
     wallet_ -= bet_;
@@ -186,7 +188,11 @@ void Gambler::prompt_turn_and_river(CardVec &community_cards)
     bet_ = multiplier * blind_;
     if (bet_ != 0)
     {
-        bet_in_state_ = RoundState::FLOP;
+        bet_in_state_ = RoundState::TURN_AND_RIVER;
+        bet_on_river_++;
+    }
+    else{
+        num_times_folded_++;
     }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in turn and river phase" << std::endl;
     wallet_ -= bet_;

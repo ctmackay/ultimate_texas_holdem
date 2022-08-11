@@ -94,11 +94,16 @@ void Game::start()
         std::cout << "trips strategy " << getTripsStrategyStr(playerPtr->trips_strategy_) << std::endl;
 
         std::cout << "player betting patterns" << std::endl;
-        std::cout << "ante_and_blind_fixed_ " << playerPtr->ante_and_blind_fixed_ << std::endl;
-        std::cout << "ante_and_blind_min_ " << playerPtr->ante_and_blind_min_ << std::endl;
-        std::cout << "ante_and_bind_max_ " << playerPtr->ante_and_bind_max_ << std::endl;
-        std::cout << "trips_fixed_amount_ " << playerPtr->trips_fixed_amount_ << std::endl;
-        std::cout << "probability_player_will_bet_trips_ " << playerPtr->probability_player_will_bet_trips_ << std::endl;
+        std::cout << "bet_on_preflop_ " << playerPtr->bet_on_preflop_ << std::endl;
+        std::cout << "bet_on_flop_ " << playerPtr->bet_on_flop_ << std::endl;
+        std::cout << "bet_on_river_ " << playerPtr->bet_on_river_ << std::endl;
+        std::cout << "num_times_folded_ " << playerPtr->num_times_folded_ << std::endl;
+
+        // std::cout << "ante_and_blind_fixed_ " << playerPtr->ante_and_blind_fixed_ << std::endl;
+        // std::cout << "ante_and_blind_min_ " << playerPtr->ante_and_blind_min_ << std::endl;
+        // std::cout << "ante_and_bind_max_ " << playerPtr->ante_and_bind_max_ << std::endl;
+        // std::cout << "trips_fixed_amount_ " << playerPtr->trips_fixed_amount_ << std::endl;
+        // std::cout << "probability_player_will_bet_trips_ " << playerPtr->probability_player_will_bet_trips_ << std::endl;
 
         std::cout << "win rate:" << std::endl;
         std::cout << "num wins: " << playerPtr->number_wins << std::endl;

@@ -57,6 +57,11 @@ public:
     int trips_fixed_amount_ = 10;
     int probability_player_will_bet_trips_ = 33;
 
+    int bet_on_preflop_ = 0;
+    int bet_on_flop_ = 0;
+    int bet_on_river_ = 0;
+    int num_times_folded_ = 0;
+
     // Constructor
     Player(){};
     Player(std::string name, int wallet)
