@@ -1,8 +1,10 @@
+#pragma once
 #include <vector>
 #include <memory>
 #include "card.h"
 #include "players.h"
 #include "round_state.h"
+#include "eval.h"
 
 class Round
 {

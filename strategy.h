@@ -1,24 +1,31 @@
+#pragma once
 #include <memory>
 #include "card.h"
 #include <vector>
 #include "eval.h"
-class Strategy
+#include <string>
+class BettingStrategy
 {
 public:
-    virtual int makePreflopDecision() = 0;
-    virtual int makeFlopDecision(CardVec &community_cards) = 0;
-    virtual int makeTurnAndRiverDecision(CardVec &community_cards) = 0;
+    std::string name = "BettingStrategy";
+    virtual int makePreflopDecision();
+    virtual int makeFlopDecision(CardVec &community_cards);
+    virtual int makeTurnAndRiverDecision(CardVec &community_cards);
     void setHoleCards(CardVec& hole_cards);
 
 protected:
     CardVec hole_cards_;
 
+private:
+    int asdf;
 };
 
-class StandardStrategy : public Strategy
+class StandardStrategy : public BettingStrategy
 {
 
 public:
+    std::string name = "StandardStrategy";
+
     int makePreflopDecision() override;
     int makeFlopDecision(CardVec &community_cards) override;
     int makeTurnAndRiverDecision(CardVec &community_cards) override;
@@ -28,13 +35,13 @@ private:
 };
 
 
-// todo fill in random strategy
-// class RandomStrategy : public Strategy
-// {
+// TODO fill in random strategy
+class RandomStrategy : public BettingStrategy
+{
 
-// public:
-//     int makePreflopDecision() override;
-//     int makeFlopDecision(CardVec &community_cards) override;
-//     int makeTurnAndRiverDecision(CardVec &community_cards) override;
-
-// };
+public:
+    std::string name = "RandomStrategy";
+    int makePreflopDecision() override;
+    int makeFlopDecision(CardVec &community_cards) override;
+    int makeTurnAndRiverDecision(CardVec &community_cards) override;
+};

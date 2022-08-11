@@ -72,7 +72,7 @@ int Deck::getDeckLength()
     return cards_.size();
 }
 
-void printCardVec(std::vector<std::shared_ptr<Card>> &card_vec)
+void printCardVec(CardVec &card_vec)
 {
     for (const auto &cardPtr : card_vec)
     {

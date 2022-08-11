@@ -27,4 +27,4 @@ public:
 
 using CardVec = std::vector<std::shared_ptr<Card>>;
 
-void printCardVec(std::vector<std::shared_ptr<Card>> &card_vec);
+void printCardVec(CardVec &card_vec);

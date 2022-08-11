@@ -1,6 +1,10 @@
 #include "strategy.h"
 #include <unordered_map>
 
+constexpr int preflop_bet_options[3] = {0, 3, 4};
+constexpr int flop_bet_options[3] = {0, 2};
+constexpr int river_bet_options[3] = {0, 1};
+
 const std::unordered_map<char, int> pip_position_for_matrix = {
     {'A', 0},
     {'K', 1},
@@ -34,6 +38,25 @@ constexpr int std_bet_strategy_matrix[13][13] = {
     {4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0}, // 3 11
     {4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4}, // 2 12
 };
+
+
+// Todo make this base class more interesting.
+void BettingStrategy::setHoleCards(CardVec &hole_cards)
+{
+    hole_cards_ = hole_cards;
+}
+int BettingStrategy::makePreflopDecision(){
+    std::cout<<"using shit strategy. this is a bug."<<std::endl;
+    return 0;
+}
+int BettingStrategy::makeFlopDecision(CardVec &community_cards)
+{
+    return 0;
+}
+int BettingStrategy::makeTurnAndRiverDecision(CardVec &community_cards)
+{
+    return 1;
+}
 
 int StandardStrategy::makePreflopDecision()
 {
@@ -93,19 +116,59 @@ int StandardStrategy::makePreflopDecision()
     // now look up its action in the betting matrix.
     return std_bet_strategy_matrix[pip_idx_1][pip_idx_2];
 }
-int StandardStrategy::makeFlopDecision(std::vector<std::shared_ptr<Card>> &community_cards)
+int StandardStrategy::makeFlopDecision(CardVec &community_cards)
 {
-    auto value = evaluator_.evaluate(hole_cards_);
+    auto board_value = evaluator_.evaluate(community_cards);
+    CardVec merged;
+    merged.insert(merged.end(), hole_cards_.begin(), hole_cards_.end());
+    merged.insert(merged.end(), community_cards.begin(), community_cards.end());
+
+    auto combined_hand_value = evaluator_.evaluate(merged);
+    // if our hand improved after seeing the flop, bet
+    if (evaluator_.hand_rank(combined_hand_value) > evaluator_.hand_rank(board_value))
+    {
+        return 2;
+    }
     return 0;
 }
-int StandardStrategy::makeTurnAndRiverDecision(std::vector<std::shared_ptr<Card>> &community_cards)
+int StandardStrategy::makeTurnAndRiverDecision(CardVec &community_cards)
 {
+    auto board_value = evaluator_.evaluate(community_cards);
+    CardVec merged;
+    merged.insert(merged.end(), hole_cards_.begin(), hole_cards_.end());
+    merged.insert(merged.end(), community_cards.begin(), community_cards.end());
+
+    auto combined_hand_value = evaluator_.evaluate(merged);
+    // if our hand improved at all after turn and river.
+    if (combined_hand_value > board_value)
+    {
+        return 1;
+    }
+    // fold.
     return 0;
 }
 
-void Strategy::setHoleCards(CardVec& hole_cards){
-    hole_cards_ = hole_cards;
+
+
+int RandomStrategy::makePreflopDecision()
+{
+    int selector = generateRandomInteger(0, 2, 1);
+    return preflop_bet_options[selector];
 }
+
+int RandomStrategy::makeFlopDecision(CardVec &community_cards)
+{
+    int selector = generateRandomInteger(0, 1, 1);
+    return flop_bet_options[selector];
+}
+
+int RandomStrategy::makeTurnAndRiverDecision(CardVec &community_cards)
+{
+    int selector = generateRandomInteger(0, 1, 1);
+    return river_bet_options[selector];
+}
+
+
 
 void test_hole_cards()
 {
@@ -141,8 +204,8 @@ void test_hole_cards()
         hole_cards.clear();
     }
 }
-int main()
-{
-    test_hole_cards();
-    return 0;
-}
+// int main()
+// {
+//     test_hole_cards();
+//     return 0;
+// }

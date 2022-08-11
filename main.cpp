@@ -4,9 +4,10 @@
 #include <string>
 #include <cmath>
 #include "game.h"
+#include "strategy.h"
 using namespace std;
 
-bool interactive_mode = true;
+bool interactive_mode = false;
 int main()
 {
   int number_of_players = 1;
@@ -40,6 +41,29 @@ int main()
   else
   {
     std::cout << "starting in autonomous mode" << std::endl;
+
+    auto g = new Gambler("random_better", 1000000);
+    g->simulation_mode_ = true;
+    g->strategy_ = RandomStrategy();
+    gamblers.emplace_back(std::move(g));
+
+    auto g2 = new Gambler("standard_better", 1000000);
+    g2->simulation_mode_ = true;
+    g2->strategy_ = StandardStrategy();
+    gamblers.emplace_back(std::move(g2));
+  }
+
+  // Start game
+  Game game(number_of_rounds, gamblers);
+  game.start();
+
+  return 0;
+}
+
+
+
+/*
+
 
     {
       auto player_name = "Player_Fixed_trips";
@@ -77,11 +101,4 @@ int main()
       g->trips_strategy_ = TripsStrategy::OCCASSIONALLY_RANDOM;
       gamblers.emplace_back(std::move(g));
     }
-  }
-
-  // Start game
-  Game game(number_of_rounds, gamblers);
-  game.start();
-
-  return 0;
-}
+    */

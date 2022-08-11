@@ -25,16 +25,6 @@ std::string getTripsStrategyStr(TripsStrategy strategy)
     return TripsStrategyStr[val];
 }
 
-std::string getBettingStrategy(BettingStrategy strategy)
-{
-    std::string StrategyStr[] = {
-        "RANDOM",
-        "STANDARD",
-        "STANDARD_3x",
-        "STANDARD_MIXED"};
-    int val = static_cast<int>(strategy);
-    return StrategyStr[val];
-}
 
 std::string getAnteStrategy(BlindAnteStrategy strategy)
 {
@@ -99,8 +89,8 @@ void Game::start()
 
         std::cout << "======================" << playerPtr->name_ << "======================" << std::endl;
         std::cout << "player strategies" << std::endl;
-        std::cout << "pre deal strategy: " << getAnteStrategy(playerPtr->predeal_strategy_) << std::endl;
-        std::cout << "post deal strategy " << getBettingStrategy(playerPtr->strategy_) << std::endl;
+        std::cout << "ante strategy: " << getAnteStrategy(playerPtr->predeal_strategy_) << std::endl;
+        std::cout << "betting strategy " << playerPtr->strategy_.name << std::endl;
         std::cout << "trips strategy " << getTripsStrategyStr(playerPtr->trips_strategy_) << std::endl;
 
         std::cout << "player betting patterns" << std::endl;

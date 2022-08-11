@@ -1,6 +1,5 @@
 #include "round.h"
 #include <iostream>
-#include "eval.h"
 
 int blind_payout(int blind_bet, int hand_strength)
 {
@@ -69,24 +68,21 @@ void Round::preflop()
         for (auto &playerPtr : players_)
         {
             auto card = deck_->giveOne();
-
-            std::cout << "dealing ";
-            card->displayCard();
-            std::cout << " to player " << playerPtr->name_ << std::endl;
-
             playerPtr->cards.push_back(std::move(card));
         }
         // giver dealer 2 cards
-        std::cout << "dealing ";
         auto card = deck_->giveOne();
-        card->displayCard();
-        std::cout << "to the dealer" << std::endl;
         dealer_->cards.push_back(std::move(card));
     }
+
+    std::cout<<"dealer has "<<std::endl;
+    dealer_->showHoleCards();
 
     // ask players how much they want to bet.
     for (auto &playerPtr : players_)
     {
+        std::cout<<playerPtr->name_<< " has :"<<std::endl;
+        playerPtr->showHoleCards();
         playerPtr->prompt_preflop();
     }
 }
@@ -108,7 +104,7 @@ void Round::flop()
     // ask players what they want to do
     for (auto &playerPtr : players_)
     {
-        playerPtr->prompt_flop();
+        playerPtr->prompt_flop(community_cards_);
     }
 }
 void Round::turnAndRiver()
@@ -130,7 +126,7 @@ void Round::turnAndRiver()
 
     for (auto &playerPtr : players_)
     {
-        playerPtr->prompt_turn_and_river();
+        playerPtr->prompt_turn_and_river(community_cards_);
     }
 }
 
@@ -159,8 +155,8 @@ void Round::showdown()
     // check players cards
     for (auto &playerPtr : players_)
     {
-        all_cards.clear();
 
+        all_cards.clear();
         all_cards.insert(all_cards.end(), playerPtr->cards.begin(), playerPtr->cards.end());
         all_cards.insert(all_cards.end(), community_cards_.begin(), community_cards_.end());
 
@@ -175,72 +171,76 @@ void Round::showdown()
 
         int total_payout_to_player = 0;
 
-        if (player_hand_value > dealer_hand_value)
+        if (playerPtr->bet_ != 0) // if player surrendered, they forfeit everything except trips.
         {
 
-            std::cout << playerPtr->name_ << " has beat the dealer." << std::endl;
-
-            // the ante and play bet wins (only if ante is not a push when dealer has nothing)
-            if (ante_pushes)
+            if (player_hand_value > dealer_hand_value)
             {
-                // meaning they keep their ante, put it back in their wallet
+                std::cout << playerPtr->name_ << " has beat the dealer." << std::endl;
+
+                // the ante and play bet wins (only if ante is not a push when dealer has nothing)
+                if (ante_pushes)
+                {
+                    // meaning they keep their ante, put it back in their wallet
+                    total_payout_to_player += playerPtr->ante_;
+                    std::cout << "ante push (no qualify)" << std::endl;
+                }
+                else
+                {
+                    // add ante payout to players overall pot
+                    // they keep their original ante + a payout
+                    total_payout_to_player += playerPtr->ante_ * 2;
+                    std::cout << "ante addtional pay out " << playerPtr->ante_ << std::endl;
+                }
+
+                // if player has higher than straight or better, the blind bet wins
+                // #TODO convert magic number 5 to enum
+                if (player_hand_rank >= 5)
+                {
+
+                    // they keep their original blind, plus a bonus.
+                    total_payout_to_player += playerPtr->blind_;
+                    total_payout_to_player += blind_payout(playerPtr->blind_, player_hand_rank);
+                    std::cout << "blind additional pay out " << blind_payout(playerPtr->blind_, player_hand_rank) << std::endl;
+                }
+                else
+                {
+                    // less than a straight, blind bet pushes
+                    total_payout_to_player += playerPtr->blind_;
+                    std::cout << "blind push" << std::endl;
+                }
+
+                // now add their normal bet
+                // eg if they bet 100, match them 100
+                total_payout_to_player += playerPtr->bet_ * 2;
+                std::cout << " bet paid out " << playerPtr->bet_ << std::endl;
+
+                // e.g. player has high card better than dealer.
+                // only the play bet is paid. nothing else (except trips calculated later)
+
+                playerPtr->number_wins += 1;
+            }
+            else if (player_hand_value == dealer_hand_value)
+            {
+                std::cout << playerPtr->name_ << " has tied dealer." << std::endl;
+                // everything pushes
+                // blind bet pushes
+                // pay out pushes
+                std::cout << "all push (tie)" << std::endl;
+
+                total_payout_to_player += playerPtr->blind_;
                 total_payout_to_player += playerPtr->ante_;
-                std::cout << "ante push (no qualify)" << std::endl;
+                total_payout_to_player += playerPtr->bet_;
+                playerPtr->num_ties += 1;
             }
             else
             {
-                // add ante payout to players overall pot
-                // they keep their original ante + a payout
-                total_payout_to_player += playerPtr->ante_ * 2;
-                std::cout << "ante addtional pay out " << playerPtr->ante_ << std::endl;
+                std::cout << playerPtr->name_ << " has lost against the dealer." << std::endl;
+                // lose everything except checking trips.
+                playerPtr->number_losses += 1;
             }
-
-            // if player has higher than straight or better, the blind bet wins
-            // #TODO convert magic number 5 to enum
-            if (player_hand_rank >= 5)
-            {
-
-                // they keep their original blind, plus a bonus.
-                total_payout_to_player += playerPtr->blind_;
-                total_payout_to_player += blind_payout(playerPtr->blind_, player_hand_rank);
-                std::cout << "blind additional pay out " << blind_payout(playerPtr->blind_, player_hand_rank) << std::endl;
-            }
-            else
-            {
-                // less than a straight, blind bet pushes
-                total_payout_to_player += playerPtr->blind_;
-                std::cout << "blind push" << std::endl;
-            }
-
-            // now add their normal bet
-            // eg if they bet 100, match them 100
-            total_payout_to_player += playerPtr->bet_ * 2;
-            std::cout << " bet paid out " << playerPtr->bet_ << std::endl;
-
-            // e.g. player has high card better than dealer.
-            // only the play bet is paid. nothing else (except trips calculated later)
-
-            playerPtr->number_wins += 1;
         }
-        else if (player_hand_value == dealer_hand_value)
-        {
-            std::cout << playerPtr->name_ << " has tied dealer." << std::endl;
-            // everything pushes
-            // blind bet pushes
-            // pay out pushes
-            std::cout << "all push (tie)" << std::endl;
 
-            total_payout_to_player += playerPtr->blind_;
-            total_payout_to_player += playerPtr->ante_;
-            total_payout_to_player += playerPtr->bet_;
-            playerPtr->num_ties += 1;
-        }
-        else
-        {
-            std::cout << playerPtr->name_ << " has lost against the dealer." << std::endl;
-            // lose everything except checking trips.
-            playerPtr->number_losses += 1;
-        }
         // check trips
         if (player_hand_rank > 3)
         {

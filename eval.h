@@ -1,4 +1,4 @@
-
+#pragma once
 #include "OMPEval/omp/HandEvaluator.h"
 #include "card.h"
 #include <iostream>

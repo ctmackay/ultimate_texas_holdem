@@ -3,12 +3,7 @@
 
 void Player::showHoleCards()
 {
-    std::cout << "You are holding: " << std::endl;
-    for (auto &card : cards)
-    {
-        card->displayCard();
-    }
-    std::cout << std::endl;
+    printCardVec(cards);
 }
 
 Dealer::Dealer()
@@ -111,16 +106,13 @@ void Gambler::prompt_preflop()
 
     int multiplier = 1;
     // 0x, 3x, or 4x
-    int post_deal_options[3] = {0, 3, 4};
     if (simulation_mode_)
     {
-        int selector = generateRandomInteger(0, 2, 1);
-        multiplier = post_deal_options[selector];
+        multiplier = strategy_.makePreflopDecision();
     }
     else
     {
         showHoleCards();
-
         while (multiplier != 0 && multiplier != 3 && multiplier != 4)
         {
             std::cout << "enter preflop multipler (0x, 3x, or 4x): ";
@@ -132,34 +124,26 @@ void Gambler::prompt_preflop()
     {
         bet_in_state_ = RoundState::PREFLOP;
     }
-    // else
-    // {
-    //     std::cout << "USER DID NOT BET ANYTHIGN! HAHA" << getRoundName(bet_in_state_) << std::endl;
-    //     // bet_in_state_ = RoundState::NONE;
-    //     // std::cout << "reset state due to bug." << std::endl;
-    // }
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << std::endl;
 
     wallet_ -= bet_;
 }
 
-void Gambler::prompt_flop()
+void Gambler::prompt_flop(CardVec &community_cards)
 {
     if (bet_in_state_ != RoundState::NONE)
     {
         std::cout << name_ << " already bet in round " << getRoundName(bet_in_state_) << " skipping turn" << std::endl;
         return;
     }
-    int multiplier = 999;
-    // 0x, 2x
-    int flop_options[3] = {0, 2};
+    int multiplier = 1;
     if (simulation_mode_)
     {
-        int selector = generateRandomInteger(0, 1, 1);
-        multiplier = flop_options[selector];
+       multiplier = strategy_.makeFlopDecision(community_cards);
     }
     else
     {
+        printCardVec(community_cards);
         showHoleCards();
         while (multiplier != 0 && multiplier != 2)
         {
@@ -176,7 +160,7 @@ void Gambler::prompt_flop()
     wallet_ -= bet_;
 }
 
-void Gambler::prompt_turn_and_river()
+void Gambler::prompt_turn_and_river(CardVec &community_cards)
 {
     if (bet_in_state_ != RoundState::NONE)
     {
@@ -184,13 +168,11 @@ void Gambler::prompt_turn_and_river()
         return;
     }
 
-    int multiplier = 999;
+    int multiplier = 1;
     // 0x, 1x
-    int flop_options[3] = {0, 1};
     if (simulation_mode_)
     {
-        int selector = generateRandomInteger(0, 1, 1);
-        multiplier = flop_options[selector];
+        multiplier = strategy_.makeTurnAndRiverDecision(community_cards);
     }
     else
     {
@@ -209,6 +191,5 @@ void Gambler::prompt_turn_and_river()
     std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in turn and river phase" << std::endl;
     wallet_ -= bet_;
 
-    // #TODO if they surrender, they can no longer beat the dealer no matter what.
-    // skip the checking with dealer phase.
+
 }
