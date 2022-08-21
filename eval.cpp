@@ -93,8 +93,6 @@ void print_starting_hand_matrix()
     for (int i = 0; i < 13; i++)
     {
         auto p1 = possiblePips[i];
-        auto suit1 = 'C';
-        auto suit2 = 'S';
         for (int j = 0; j < 13; j++)
         {
             auto p2 = possiblePips[j];
@@ -117,8 +115,6 @@ void print_starting_hand_matrix()
         std::cout << std::endl;
     }
     std::cout << std::endl;
-
-
 }
 void evaluate_all_possible_hole_cards()
 {

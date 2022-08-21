@@ -35,8 +35,8 @@ class Player
 {
 public:
     std::string name_;
-    int initial_investment = 0;
     int wallet_ = 0;
+    int initial_investment = 0;
     int number_wins = 0;
     int number_losses = 0;
     int num_ties = 0;
@@ -64,7 +64,7 @@ public:
 
     // Constructor
     Player(){};
-    Player(std::string name, int wallet, std::shared_ptr<BettingStrategy> betting_strategy) : name_(name), wallet_(wallet), betting_strategy_(betting_strategy), initial_investment(wallet) {}
+    Player(std::string name, int wallet, std::shared_ptr<BettingStrategy> betting_strategy) : name_(name), wallet_(wallet), initial_investment(wallet), betting_strategy_(betting_strategy) {}
     virtual void resetAfterRoundEnd() = 0;
     std::vector<std::shared_ptr<Card>> cards;
     void showHoleCards();

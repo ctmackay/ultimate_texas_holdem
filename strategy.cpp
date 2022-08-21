@@ -58,7 +58,6 @@ int StandardStrategy::makePreflopDecision()
     auto p2 = c2->pip_;
 
     bool is_suited = c1->suit_ == c2->suit_;
-    bool is_pocket_pair = p1 == p2;
     std::cout << p1 << p2 << is_suited << " ";
 
     int tmp_pip_idx_1 = pip_position_for_matrix.at(p1);

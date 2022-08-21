@@ -89,7 +89,8 @@ void Game::start()
         std::cout << "======================" << playerPtr->name_ << "======================" << std::endl;
         std::cout << "player strategies" << std::endl;
         std::cout << "ante strategy: " << getAnteStrategy(playerPtr->predeal_strategy_) << std::endl;
-        std::cout << "betting strategy " << playerPtr->betting_strategy_->getStrategyName() << std::endl;
+        auto strat_name = (playerPtr->betting_strategy_ == nullptr) ? "human" : playerPtr->betting_strategy_->getStrategyName();
+        std::cout << "betting strategy " << strat_name << std::endl;
         std::cout << "trips strategy " << getTripsStrategyStr(playerPtr->trips_strategy_) << std::endl;
 
         std::cout << "player betting patterns" << std::endl;
