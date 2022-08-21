@@ -21,7 +21,7 @@ int blind_payout(int blind_bet, int hand_strength)
         {9, 50},
         {10, 500},
     };
-    return blind_bet * blind_payout.at(hand_strength);
+    return int(blind_bet * blind_payout.at(hand_strength));
 }
 int trips_payout(int trips_bet, int hand_strength)
 {

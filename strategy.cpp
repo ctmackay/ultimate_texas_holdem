@@ -43,6 +43,10 @@ void BettingStrategy::setHoleCards(CardVec &hole_cards)
 {
     hole_cards_ = hole_cards;
 }
+std::string BettingStrategy::getStrategyName()
+{
+    return name;
+}
 
 int StandardStrategy::makePreflopDecision()
 {

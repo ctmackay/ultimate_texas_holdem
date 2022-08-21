@@ -22,7 +22,7 @@ public:
     void printAll();
     void burnOne();
     std::shared_ptr<Card> giveOne();
-    int getDeckLength();
+    size_t getDeckLength();
 };
 
 using CardVec = std::vector<std::shared_ptr<Card>>;

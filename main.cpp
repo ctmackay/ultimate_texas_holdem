@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <vector>
 #include <memory>
@@ -7,11 +8,11 @@
 #include "strategy.h"
 using namespace std;
 
-bool interactive_mode = false;
+bool interactive_mode = true;
 int main()
 {
   int number_of_players = 1;
-  int number_of_rounds = 500;
+  int number_of_rounds = 100;
   std::vector<std::shared_ptr<Gambler>> gamblers;
 
   if (interactive_mode)
@@ -52,6 +53,12 @@ int main()
 
     g2->simulation_mode_ = true;
     gamblers.emplace_back(std::move(g2));
+
+    auto g3 = new Gambler("no_trips", 1000000, std::make_shared<StandardStrategy>());
+
+    g3->simulation_mode_ = true;
+    g3->trips_strategy_ = TripsStrategy::NEVER;
+    gamblers.emplace_back(std::move(g3));
   }
 
   // Start game

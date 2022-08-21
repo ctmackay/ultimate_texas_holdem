@@ -89,7 +89,7 @@ void Game::start()
         std::cout << "======================" << playerPtr->name_ << "======================" << std::endl;
         std::cout << "player strategies" << std::endl;
         std::cout << "ante strategy: " << getAnteStrategy(playerPtr->predeal_strategy_) << std::endl;
-        std::cout << "betting strategy " << playerPtr->betting_strategy_->name << std::endl;
+        std::cout << "betting strategy " << playerPtr->betting_strategy_->getStrategyName() << std::endl;
         std::cout << "trips strategy " << getTripsStrategyStr(playerPtr->trips_strategy_) << std::endl;
 
         std::cout << "player betting patterns" << std::endl;
@@ -112,7 +112,7 @@ void Game::start()
         std::cout << "num trips paid: " << playerPtr->num_trips_paid << std::endl;
         std::cout << "trips revenue: " << playerPtr->trips_revenue << std::endl;
         std::cout << "trips expenses: " << playerPtr->total_spent_on_trips << std::endl;
-        std::cout << "amount made from normal winning" << player_profit - playerPtr->trips_revenue << std::endl;
+        // std::cout << "amount made from normal winning" << player_profit - playerPtr->trips_revenue << std::endl;
         std::cout << "total profit: " << player_profit << std::endl;
         std::cout << "======================end=======================" << std::endl;
     }

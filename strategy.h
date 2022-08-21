@@ -12,6 +12,7 @@ public:
     virtual int makeFlopDecision(CardVec &community_cards) = 0;
     virtual int makeTurnAndRiverDecision(CardVec &community_cards) = 0;
     void setHoleCards(CardVec &hole_cards);
+    std::string getStrategyName();
 
 protected:
     CardVec hole_cards_;
@@ -25,7 +26,6 @@ class StandardStrategy : public BettingStrategy
 
 public:
     std::string name = "StandardStrategy";
-
     int makePreflopDecision() override;
     int makeFlopDecision(CardVec &community_cards) override;
     int makeTurnAndRiverDecision(CardVec &community_cards) override;

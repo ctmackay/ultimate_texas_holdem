@@ -104,7 +104,7 @@ void Gambler::prompt_predeal()
 void Gambler::prompt_preflop()
 {
 
-    int multiplier = 1;
+    int multiplier = -1;
     // 0x, 3x, or 4x
     if (simulation_mode_)
     {
@@ -138,7 +138,7 @@ void Gambler::prompt_flop(CardVec &community_cards)
         std::cout << name_ << " already bet in round " << getRoundName(bet_in_state_) << " skipping turn" << std::endl;
         return;
     }
-    int multiplier = 1;
+    int multiplier = -1;
     if (simulation_mode_)
     {
         multiplier = betting_strategy_->makeFlopDecision(community_cards);
@@ -171,10 +171,11 @@ void Gambler::prompt_turn_and_river(CardVec &community_cards)
         return;
     }
 
-    int multiplier = 1;
+    int multiplier = -1;
     // 0x, 1x
     if (simulation_mode_)
     {
+        std::cout << "sim mode";
         multiplier = betting_strategy_->makeTurnAndRiverDecision(community_cards);
     }
     else

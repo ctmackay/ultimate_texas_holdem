@@ -41,7 +41,7 @@ std::unordered_map<int, std::string> hand_rank_to_name_map = {
 
 int get_hand_rank(int hand_value)
 {
-    return std::floor(hand_value / 4096);
+    return int(std::floor(hand_value / 4096));
 }
 
 std::string hand_val_to_name(int hand_value)

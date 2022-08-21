@@ -1,6 +1,7 @@
 #include "card.h"
 #include <iostream>
 #include <string>
+
 const char possibleSuits[4] = {'D', 'C', 'H', 'S'};
 const char possiblePips[13] = {'A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'};
 
@@ -8,7 +9,7 @@ Card::Card(char suit, char pip) : suit_(suit), pip_(pip) {}
 
 std::string Card::getCardString()
 {
-    return '[' + pip_ + " " + suit_ + ']';
+    return "[" + std::to_string(pip_) + " " + std::to_string(suit_) + "]";
 }
 
 void Card::displayCard()
@@ -66,7 +67,7 @@ std::shared_ptr<Card> Deck::giveOne()
     return card;
 }
 
-int Deck::getDeckLength()
+size_t Deck::getDeckLength()
 {
     // std::cout << "There are " << cards_.size() << " cards in the deck" << std::endl;
     return cards_.size();
