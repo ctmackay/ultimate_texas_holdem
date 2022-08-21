@@ -2,17 +2,6 @@
 # make        # compile all binary
 # make clean  # remove ALL binaries and objects
 
-.PHONY = all clean
-
-CC = g++                        # compiler to use
-CFLAGS = -Wall -g
-LINKERFLAG = -lm
-
-# Makefile for Writing Make Files Example
- 
-# *****************************************************
-# Variables to control Makefile operation
- 
 CC = g++
 CFLAGS = -Wall -g --std=c++17
 TARGET = main
@@ -20,10 +9,6 @@ OBJFILES = main.o game.o strategy.o  card.o eval.o players.o random_util.o \
 			round_state.o round.o omp.o
 all: $(TARGET)
  
-
-#  g++ .\game.cpp .\players.cpp .\card.cpp .\round.cpp .\random_util.cpp
-# .\round_state.cpp .\eval.cpp .\OMPEval\omp\HandEvaluator.cpp  main.cpp -o sim.exe --std=c++17; .\sim.exe
-# ****************************************************
 # Targets needed to bring the executable up to date
 main: $(OBJFILES)
 	$(CC) $(CFLAGS) -o sim $(OBJFILES)
@@ -61,16 +46,3 @@ omp.o: OMPEval/omp/HandEvaluator.cpp OMPEval/omp/HandEvaluator.h
 clean:
 	rm main.o sim
  
-
- 
-# main: main.o Point.o Square.o
-#     $(CC) $(CFLAGS) -o main main.o Point.o Square.o
- 
-# # The main.o target can be written more simply
- 
-# main.o: main.cpp Point.h Square.h
-#     $(CC) $(CFLAGS) -c main.cpp
- 
-# Point.o: Point.h
- 
-# Square.o: Square.h Point.h
