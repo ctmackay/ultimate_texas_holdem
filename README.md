@@ -74,9 +74,10 @@ poker simulator
     myCard->displayCard();
 
 ## building
+build using Makefile
+`make`
 
-### evalulator
-g++ .\card.cpp .\random_util.cpp .\eval.cpp  .\OMPEval\omp\HandEvaluator.cpp --std=c++17
+or do it manually:
 
 ### main simulation
 g++ .\game.cpp .\players.cpp .\card.cpp .\round.cpp .\random_util.cpp .\round_state.cpp .\eval.cpp .\OMPEval\omp\HandEvaluator.cpp  main.cpp -o sim.exe --std=c++17; .\sim.exe
