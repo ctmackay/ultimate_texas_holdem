@@ -9,10 +9,23 @@
 using namespace std;
 
 bool interactive_mode = true;
-int main()
-{
+int main(int argc, char *argv[]) {
+
   int number_of_players = 1;
   int number_of_rounds = 100;
+
+  if (argc > 1)
+  {
+    if (std::string(argv[1]) == "--non-interactive")
+    {
+      interactive_mode = false;
+      if (argc > 2)
+      {
+        number_of_rounds = std::stoi(argv[2]);
+      }
+    }
+  }
+
   std::vector<std::shared_ptr<Gambler>> gamblers;
 
   if (interactive_mode)
