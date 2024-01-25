@@ -2,14 +2,23 @@
 #include <iostream>
 #include <memory>
 
-#ifdef __unix__ /* __unix__ is usually defined by compilers targeting Unix systems */
-
+#ifdef __unix__
 #define OS_Windows 0
 
-#elif defined(_WIN32) || defined(WIN32) /* _Win32 is usually defined by compilers targeting 32 or   64 bit Windows systems */
-
+// Code for Unix-like operating systems
+#elif defined(_WIN32) || defined(WIN32)
 #define OS_Windows 1
 
+// Code for Windows
+#elif defined(__APPLE__)
+// Code for macOS
+#define OS_Windows 0
+
+#ifdef __arm64__
+// Code for ARM64 architecture (Apple Silicon)
+#define OS_Windows 0
+
+#endif
 #endif
 
 // # TODO move this to right place. too lazy
