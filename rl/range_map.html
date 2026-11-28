@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultimate Texas Hold’em strategy map</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #f5f2e9; --surface: #fdfbf4; --ink: #192c25; --muted: #516158; --line: #d4d7ca;
+    --check: #dce6ec; --two: #f0d3a2; --three: #d9cbe8; --four: #a9cfb5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui,sans-serif; }
+  main { width: min(1120px, 100% - 24px); margin: auto; padding: clamp(18px,5vw,54px) 0 36px; }
+  h1, h2 { font-family: Georgia,serif; font-weight: normal; line-height: 1.08; }
+  h1 { margin: 0; font-size: clamp(2rem,6vw,4rem); letter-spacing: -.04em; }
+  h2 { font-size: 2rem; margin: 3px 0 10px; }
+  p { margin: 7px 0 13px; }
+  .muted { color: var(--muted); font-size: .91rem; }
+  .views, .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-block: 12px; }
+  button, select { color: inherit; font: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+  .views button, select { padding: 8px 11px; min-height: 44px; }
+  .views button[aria-pressed=true] { background: var(--ink); color: white; border-color: var(--ink); }
+  .layout { display: grid; grid-template-columns: minmax(0,1.85fr) minmax(240px,1fr); gap: clamp(12px,3vw,24px); }
+  .matrix { display: grid; grid-template-columns: repeat(13,minmax(0,1fr)); gap: clamp(1px,.35vw,4px); }
+  .cell { padding: 0; border: 1px solid transparent; border-radius: 3px; aspect-ratio: 1; min-width: 0; position: relative; font-size: clamp(.58rem,1.7vw,.94rem); display: grid; place-content: center; line-height: 1.05; }
+  .cell[aria-pressed=true] { border: 2px solid var(--ink); box-shadow: inset 0 0 0 1px var(--surface); font-weight: 720; }
+  .cell small { font-size: .75em; margin-top: 3px; }
+  .cell.near::after { content:''; position:absolute; top:2px; right:2px; border-radius:50%; width:4px; height:4px; background: var(--ink); }
+  .cell.disagrees::after { content:'!'; position:absolute; top:0; right:1px; font-weight:bold; font-size:.62em; }
+  .a0 { background: var(--check); } .a2 { background: var(--two); } .a3 { background: var(--three); } .a4 { background: var(--four); }
+  .swatch { display: inline-block; vertical-align: middle; width: 15px; height: 15px; margin-right: 4px; border-radius: 3px; }
+  .card { align-self: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 17px; }
+  .picker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { border-bottom: 1px solid var(--line); padding: 6px 2px; text-align: left; }
+  th:not(:first-child), td:not(:first-child) { text-align: right; }
+  tr.winner { font-weight: 700; }
+  summary { cursor: pointer; font-weight: 650; }
+  details { margin-top: 18px; }
+  pre { padding: 9px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  a { color: #245642; }
+  @media(max-width: 710px) { .layout { grid-template-columns: 1fr; } .cell small { display: none; } }
+  @media(max-width: 370px) { .cell { font-size: .55rem; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ultimate Texas Hold’em strategy map</h1>
+  <p class="muted">169 starting hands · UTH-02 · $10 Ante and Blind · Trips off · full coverage · zero fees</p>
+  <div class="views" role="group" aria-label="Map view">
+    <button type="button" data-view="preflop" aria-pressed="true">Preflop EV</button>
+    <button type="button" data-view="policy" aria-pressed="false">What PPO does</button>
+    <button type="button" data-view="flop" aria-pressed="false">Flop EV</button>
+  </div>
+  <p id="description"></p>
+  <div id="legend" class="legend muted"></div>
+  <div class="layout">
+    <div>
+      <div id="matrix" class="matrix" aria-label="Starting-hand matrix"></div>
+      <p class="muted">Pairs on the diagonal · suited above · offsuit below</p>
+    </div>
+    <section class="card" aria-label="Selected hand">
+      <div class="picker"><label for="hand-select">Jump to a hand</label><select id="hand-select"></select></div>
+      <h2 id="hand-title"></h2>
+      <p id="lead"></p>
+      <table id="values"></table>
+      <p id="note" class="muted" aria-live="polite"></p>
+    </section>
+  </div>
+  <details>
+    <summary>Method and reproduction commands</summary>
+    <p>EV is the estimated net return in dollars per $10-Ante hand. For each starting-hand class the simulator samples five-card boards and averages each legal action over all 990 possible dealer holdings for each board. For preflop Check, a separate set of boards picks one of three continuations for that hand class: the app’s rule-based flop move, always check the flop, or always bet 2× on the flop. Any river decision uses exact enumeration. The Flop EV view compares always checking with always betting 2×. The best flop action on a particular deal depends on its three visible cards.</p>
+    <p>The preflop PPO view averages legal-action probabilities across suit combinations and card orders. Each dot marks a cell where an approximate paired 95% confidence interval for the top two EVs includes a tie. Those intervals reflect board sampling for this experiment.</p>
+    <p id="settings"></p>
+    <pre id="command"></pre>
+    <a href="https://oag.ca.gov/sites/all/files/agweb/pdfs/gambling/BGC_ult_texas.pdf">California wagering rules and paytables</a>
+  </details>
+</main>
+<script>
+const data = /* RANGE DATA */{};
+const el = id => document.getElementById(id);
+const buttons = [...document.querySelectorAll('[data-view]')];
+const action = {0:'Check',2:'Bet 2×',3:'Bet 3×',4:'Bet 4×'};
+const compact = {0:'Check',2:'2×',3:'3×',4:'4×'};
+const info = {
+  preflop:'Color shows the move with the highest estimated net return. Check, 3×, and 4× are legal before the flop.',
+  policy:'Color shows what the trained model would choose. Select a hand to compare its action probabilities with the simulated returns.',
+  flop:'After a preflop check, color shows which action has the higher average return across possible flops for that starting hand. Use the actual flop to decide on a specific deal.',
+};
+const currency = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
+const percent = value => (value*100).toFixed(1)+'%';
+const paths = ['Use the rule-based flop move', 'Check the flop', 'Bet 2× on the flop'];
+let view = 'preflop', selected = 14;
+const cells = data.cells.map((entry,index) => {
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'cell';
+  const name = document.createElement('span'), amount = document.createElement('small');
+  name.textContent = entry.hand; button.append(name,amount);
+  button.onclick = () => select(index);
+  button.onkeydown = event => {
+    const offset = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-13,ArrowDown:13}[event.key];
+    if (offset === undefined || index+offset < 0 || index+offset >= data.cells.length) return;
+    if (Math.abs(offset) === 1 && Math.floor(index/13) !== Math.floor((index+offset)/13)) return;
+    event.preventDefault(); select(index+offset); cells[index+offset].button.focus();
+  };
+  el('matrix').append(button);
+  el('hand-select').add(new Option(entry.hand,index));
+  return {button,amount};
+});
+function select(index) {
+  cells[selected].button.setAttribute('aria-pressed','false');
+  selected = index;
+  el('hand-select').value = String(index);
+  cells[selected].button.setAttribute('aria-pressed','true');
+  const entry = data.cells[index], result = entry[view];
+  el('hand-title').textContent = entry.hand;
+  el('lead').textContent = action[result.best] + (view==='policy'?' is PPO’s most likely move.':' has the highest estimated return.');
+  const table = el('values'); table.replaceChildren();
+  const head = table.createTHead().insertRow();
+  const columns = view==='policy' ? ['Action', 'PPO chooses', 'Simulated EV'] : ['Action', 'Mean net per hand'];
+  for (const text of columns) {
+    const th = document.createElement('th'); th.scope='col'; th.textContent=text; head.append(th);
+  }
+  const body = table.createTBody();
+  result.actions.forEach((move,i) => {
+    const row = body.insertRow(); if (move===result.best) row.className = 'winner';
+    row.insertCell().textContent = action[move];
+    row.insertCell().textContent = view==='policy'?percent(result.probabilities[i]):currency.format(result.values[i][0]);
+    if (view==='policy') row.insertCell().textContent = currency.format(entry.preflop.values[i][0]);
+  });
+  if (view==='policy') {
+    const ev = entry.preflop;
+    if (ev.best === result.best) {
+      el('note').textContent = 'PPO and simulated EV agree on '+action[ev.best]+'.';
+    } else {
+      const difference = ev.values[ev.actions.indexOf(ev.best)][0] - ev.values[ev.actions.indexOf(result.best)][0];
+      el('note').textContent = 'Simulated EV favors '+action[ev.best]+', by '+currency.format(difference)+' per hand over PPO’s pick.';
+    }
+  } else {
+    el('note').textContent = 'Edge over the runner-up '+currency.format(result.gap)+' ± '+currency.format(result.ci)+
+      ' per hand (paired 95% interval).'+(result.gap<=result.ci?' Both moves are within sampling uncertainty.':'');
+    if (view==='preflop') el('note').textContent += ' After a check, the simulation assumes: '+paths[entry.continuation].toLowerCase()+'.';
+  }
+}
+function setView(next) {
+  view = next;
+  el('description').textContent = info[view];
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===view)));
+  el('legend').replaceChildren();
+  for (const move of data.cells[0][view].actions) {
+    const item = document.createElement('span'), swatch = document.createElement('span');
+    swatch.className='swatch a'+move; item.append(swatch,action[move]); el('legend').append(item);
+  }
+  if (view!=='policy') el('legend').append('· Dot marks a close estimate');
+  if (view==='policy') el('legend').append('· ! marks disagreement with simulated EV');
+  data.cells.forEach((entry,i) => {
+    const result = entry[view], near = view!=='policy' && result.gap<=result.ci;
+    const disagrees = view==='policy' && result.best!==entry.preflop.best;
+    cells[i].button.className = 'cell a'+result.best+(near?' near':'')+(disagrees?' disagrees':'');
+    cells[i].button.setAttribute('aria-label',entry.hand+' · '+action[result.best]+(near?' · close estimate':'')+
+      (disagrees?' · differs from simulated EV':''));
+    cells[i].amount.textContent = compact[result.best];
+  });
+  select(selected);
+}
+buttons.forEach(button=>button.onclick=()=>setView(button.dataset.view));
+el('hand-select').onchange = event=>select(Number(event.target.value));
+el('settings').textContent = data.samples.toLocaleString()+' test boards and '+data.calibration.toLocaleString()+' calibration boards per hand class, seed '+data.seed+'. PPO checkpoint '+data.model+'.';
+el('command').textContent = '$env:PYTHONPATH = "$PWD/build/native-experiments/Release"\n& .\\build\\rl-env\\Scripts\\python.exe rl/range_map.py --samples '+data.samples+' --seed '+data.seed+' --model "'+data.model+'"\nStart-Process build/strategy-map.html';
+setView('preflop');
+</script>
+</body>
+</html>

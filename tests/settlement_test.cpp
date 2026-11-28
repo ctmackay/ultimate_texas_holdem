@@ -1,5 +1,6 @@
 #include "../eval.h"
 #include "../settlement.h"
+#include "../river_ev.h"
 #include "../strategy.h"
 #include <stdexcept>
 
@@ -16,6 +17,26 @@ void expect(double actual, double expected, const char* description)
     if (actual != expected) throw std::runtime_error(description);
 }
 
+RiverReturns riverFixture(const CardVec& boardCards, const CardVec& hole)
+{
+    omp::Hand board = omp::Hand::empty();
+    std::array<bool, 52> known{};
+    for (const auto& card : boardCards)
+    {
+        const auto id = char_to_hand_idx(card->pip_, card->suit_);
+        board += omp::Hand(id);
+        known[id] = true;
+    }
+    auto player = board;
+    for (const auto& card : hole)
+    {
+        const auto id = char_to_hand_idx(card->pip_, card->suit_);
+        player += omp::Hand(id);
+        known[id] = true;
+    }
+    return riverReturns(omp::HandEvaluator(), board, player, known);
+}
+
 int main()
 {
     SimToOmp eval;
@@ -28,6 +49,11 @@ int main()
     expect(eval.isRoyalFlush(royalScore), true, "Royal score");
     expect(settleHand(royalScore, royalScore, 10, 10, 10, 10, 0).total(), 30, "Return all main stakes");
     expect(settleHand(royalScore, royalScore, 10, 10, 10, 0, 0).total(), 0, "Fold forfeits both stakes");
+    const auto shared = riverFixture(royal, hole);
+    expect(shared.playOne, 0, "Exact river always pushes with a shared royal");
+    expect(shared.extraUnit, 0, "Larger Play wager has no effect on a shared royal");
+    const auto exclusive = riverFixture(cards({"QS", "KS", "AS", "2H", "4D"}), cards({"TS", "JS"}));
+    expect(exclusive.extraUnit, 10, "Dealer enumeration excludes both hero cards");
 
     auto player = eval.evaluate(cards({"2C","3D","4H","7S","9C","JD","KH"}));
     auto dealer = eval.evaluate(cards({"5C","AD","4H","7S","9C","JD","KH"}));

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultimate Texas Hold’em | Training report</title>
+<style>
+  :root{color-scheme:light;--paper:#f7f5ee;--ink:#182e27;--muted:#4c5e56;--line:#c9d0c4;--green:#14634d;--felt:#123b30;--cream:#fffef8;--red:#8d4137}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+  main{width:min(1120px,100% - 32px);margin:auto;padding-bottom:50px}
+  header{padding:48px 0 26px;border-bottom:1px solid var(--line)}
+  h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.08}
+  h1{font-size:clamp(2.1rem,7vw,4.5rem);letter-spacing:-.04em;margin:0 0 13px}
+  h2{font-size:clamp(1.65rem,4vw,2.55rem);letter-spacing:-.025em;margin:0 0 10px}
+  h3{margin:16px 0 7px;font-size:1rem}
+  p{margin:7px 0 12px}
+  .subtle{color:var(--muted);font-size:.92rem}
+  nav,.controls{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:end}
+  nav{margin-top:20px}
+  a{color:var(--green);text-underline-offset:3px}
+  section{margin:32px 0 0;scroll-margin-top:12px}
+  .surface{padding:18px clamp(12px,3vw,24px);background:var(--cream);border:1px solid var(--line);border-radius:14px}
+  .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:18px 0}
+  .summary div{padding:13px 16px;border-block-start:2px solid var(--green);background:var(--cream)}
+  .summary small,.summary strong{display:block}
+  .summary strong{font-size:1.35rem}
+  label{display:grid;gap:3px;font-size:.9rem}
+  select,button,input{font:inherit}
+  select,button{max-width:100%;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:5px;padding:7px 10px}
+  button{cursor:pointer}
+  button:disabled{cursor:default;opacity:.55}
+  #curve{display:block;width:100%;height:250px;margin-top:8px}
+  .table-scroll{overflow-x:auto}
+  .mobile-only{display:none}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left;white-space:normal;min-width:138px}
+  th{font-size:.84rem;color:var(--muted)}
+  .preferred td:first-child{font-weight:700;color:var(--green)}
+  .tabletop{margin:12px 0;padding:16px;background:var(--felt);color:var(--cream);border-radius:9px}
+  .cards{display:flex;gap:5px;min-height:35px;margin:4px 0 10px}
+  .card{min-width:37px;display:grid;place-items:center;padding:3px;background:var(--cream);color:var(--ink);border-radius:4px;font:bold 1.1rem Georgia,serif}
+  .card.red{color:var(--red)}
+  .card.empty{background:#34594e;color:#dce8dc}
+  .action-row{display:grid;grid-template-columns:7em minmax(30px,1fr) 3.3em;gap:7px;align-items:center;margin:4px 0}
+  .bar{height:7px;background:#dfe7dd;border-radius:9px;overflow:hidden}
+  .bar b{display:block;background:var(--green);height:100%}
+  pre{background:#eaece4;border:1px solid var(--line);padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.87rem}
+  summary{cursor:pointer;font-weight:650;padding:6px 0}
+  code,output{font-variant-numeric:tabular-nums}
+  @media(max-width:520px){header{padding-top:25px}.summary{gap:5px}.controls label{max-width:100%}th,td{padding:7px 6px}.mobile-only{display:block}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ultimate Texas Hold’em</h1>
+    <p>CPU training, Trips sizing, and $1,000 casino sessions</p>
+    <nav aria-label="Report sections"><a href="#training">Training</a><a href="#replay">Replay</a><a href="#casino">Casino sessions</a><a href="#commands">Reproduce</a></nav>
+  </header>
+  <div class="summary" id="findings"></div>
+  <section id="training">
+    <h2>Six training runs, one paired benchmark</h2>
+    <p>Two seeds per architecture, 400,000 new decisions per run. A fifth run continued the saved 800k model to 1.2M. A sixth learned whether and how much to bet on Trips. Each learner ran eight CPU tables with MaskablePPO.</p>
+    <div class="surface">
+      <div class="controls"><label>Learning curves<select id="group"><option value="architecture">Matched architectures</option><option value="continuation">Original and resumed training</option><option value="trips">Trips experiments</option></select></label></div>
+      <canvas id="curve" role="img" aria-label="Net dollars per hand by training decisions"></canvas>
+      <p class="subtle" id="legend"></p>
+      <p class="subtle">Checkpoint scores use 10,000 shared deals. The table below uses a fresh deal set. A higher score represents less loss or more profit.</p>
+    </div>
+    <h3>Fresh-deal results</h3>
+    <p class="subtle" id="benchmark-note"></p>
+    <p class="subtle mobile-only">Swipe the table to see all columns.</p>
+    <div class="table-scroll"><table id="benchmark"></table></div>
+    <p class="subtle">River regret is the average expected dollars surrendered per reached river decision, measured against both legal actions over 990 possible dealer holdings. The exact-river variants change only that decision and use public cards. Different policies can reach different groups of river hands. The confidence intervals describe the deal sample. Two training seeds give an initial check of repeatability.</p>
+    <h3>What changed in the model</h3>
+    <p>The card-ID network receives a one-hot identity per card slot. The rank-and-suit model pools ranks and groups suits by their visible counts, then adds pair, suitedness, rank-gap, and board-match features. Both use the same PPO algorithm, legal-action masks, and net-dollar reward. Suit names and card ordering within a group no longer matter to the second model. Pooling also drops some rank-by-suit information. <a href="https://stable-baselines3.readthedocs.io/en/master/guide/custom_policy.html">Stable-Baselines3 feature extractors</a></p>
+    <h3>Trips</h3>
+    <p id="trips-result"></p>
+    <p class="subtle">The full-coverage UTH-02 paytable loses about 1.90% of Trips stakes in expectation before fees. The single-hand pre-deal policy sees no cards or bankroll context, so its highest-probability choice is the same on every deal. Casino-session policies below can vary the stake as the balance changes. <a href="https://oag.ca.gov/sites/all/files/agweb/pdfs/gambling/BGC_ult_texas.pdf">California paytable, p. 6</a></p>
+    <details><summary>Earlier training runs</summary><p>The first 512-step test verified training and checkpoint reload. The 4,096-step replay showed more preflop aggression. The first 1M run moved beyond always raising 4×, with the 800k checkpoint beating its 1M checkpoint by about $0.05 per hand on 100,000 different paired deals. The fixed $10 Trips run ended by skipping Trips. A 1,000-step variable Trips test verified the available stakes and settlement.</p></details>
+  </section>
+  <section id="replay">
+    <h2>Watch a hand across checkpoints</h2>
+    <div class="surface">
+      <div class="controls">
+        <label>Run<select id="run"></select></label>
+        <label>Checkpoint<select id="checkpoint"></select></label>
+        <label>Deal<select id="deal"></select></label>
+      </div>
+      <div class="tabletop">
+        <div>Hole cards</div><div class="cards" id="hole"></div>
+        <div>Community cards</div><div class="cards" id="board"></div>
+        <div id="decision" aria-live="polite"></div>
+      </div>
+      <div class="controls"><button id="previous">Previous street</button><button id="next">Next street</button><output id="profit"></output></div>
+      <div id="actions"></div>
+      <p class="subtle"><a id="replay-link">Open original replay</a> · Bars show action probabilities at the selected decision.</p>
+    </div>
+  </section>
+  <section id="casino">
+    <h2>A $1,000 casino trip</h2>
+    <p id="casino-note"></p>
+    <div class="controls"><label>Collection fee<select id="fee"><option value="0">$0 per hand</option><option value="1">$1 per hand</option></select></label></div>
+    <p class="subtle mobile-only">Swipe the table to see all columns.</p>
+    <div class="table-scroll"><table id="sessions"></table></div>
+    <p id="dynamic-mix" class="subtle"></p>
+    <p>The dynamic policy estimates the hand-return distribution on separate deals and uses backward induction to pick a wager or walk away. Its objective pays +1 for ending at or above $1,100, −1 for ending at or below $800, and zero in between. Hand play stays fixed to the original 800k policy. Fixed wager rows stop at the same target or floor. The fee scenarios assume full bank coverage and a flat fee per hand.</p>
+    <details><summary>How better hand play changes the same $1,000 trips</summary><p class="subtle">5,000 matched sessions, $10 Ante, Trips off, zero fees. Both hand policies use the same deal sequence and cash-out rules.</p><div class="table-scroll"><table id="historical-sessions"></table></div></details>
+  </section>
+  <section id="interpretation">
+    <h2>What to test next</h2>
+    <div class="surface"><p id="recommendation"></p><p id="casino-interpretation"></p></div>
+  </section>
+  <section id="commands">
+    <h2>Run it again</h2>
+    <p>Run these in a Windows developer PowerShell from the repository root. The suite command uses a fresh output directory and the saved original 800k checkpoint.</p>
+    <div id="command-list"></div>
+  </section>
+</main>
+<script>
+const data = /* EXPERIMENT DATA */{};
+const byId = id => document.getElementById(id);
+const n = value => Number(value).toLocaleString('en-US');
+const usd = (value,digits=2) => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:digits,maximumFractionDigits:digits}).format(value);
+const signed = (value,digits=2) => (value>0?'+':'') + usd(value,digits);
+const percent = value => Number(value).toFixed(1)+'%';
+const runs = [...data.runs, ...data.history];
+const bench = data.benchmark;
+const best = bench.rows.reduce((a,b) => a.mean >= b.mean ? a : b);
+const bestPpo = bench.rows.filter(row => /^rank-suit-|^card-id-|^continue-|^Existing/.test(row.name) && !row.name.includes('exact river')).reduce((a,b) => a.mean >= b.mean ? a : b);
+const finalTrips = bench.rows.find(row => row.trips);
+const displayName = name => {
+  const suffix = ' + exact river';
+  return name.endsWith(suffix) ? displayName(name.slice(0,-suffix.length))+suffix : data.names[name] || name;
+};
+function fillTable(element, headers, rows, preferred=-1) {
+  const head = element.createTHead().insertRow();
+  headers.forEach(text => {
+    const th = document.createElement('th'); th.scope='col'; th.textContent=text; head.append(th);
+  });
+  const body = element.createTBody();
+  rows.forEach((row,i) => {
+    const tr = body.insertRow();
+    if(i===preferred) tr.className='preferred';
+    row.forEach(text=>{tr.insertCell().textContent=text;});
+  });
+}
+for (const [label,value] of [
+    ['Best measured policy',displayName(best.name)+' · '+signed(best.mean)+'/hand'],
+    ['Best pure PPO',displayName(bestPpo.name)+' · '+signed(bestPpo.mean)+'/hand'],
+    ['Fresh benchmark',n(bench.hands)+' matched deals']]) {
+  const box=document.createElement('div'), detail=document.createElement('small'), key=document.createElement('strong');
+  detail.textContent=label; key.textContent=value; box.append(detail,key); byId('findings').append(box);
+}
+byId('benchmark-note').textContent=n(bench.hands)+' fresh matched deals · $10 Ante and Blind · “±” marks an approximate 95% confidence interval. Differences use matched deals.';
+const sorted = [...bench.rows].sort((a,b)=>b.mean-a.mean);
+fillTable(byId('benchmark'), ['Policy','Net / hand','Δ vs 800k (95% CI)','River reached','River regret'], sorted.map(row=>{
+  const {mean,ci}=row.versus_incumbent;
+  const net=signed(row.mean)+(row.mean_ci===undefined?'':' ± '+usd(row.mean_ci));
+  return [displayName(row.name),net,signed(mean)+' ± '+usd(ci),row.river_reached===undefined?'—':n(row.river_reached),row.river_regret==null?'—':usd(row.river_regret)];
+}),0);
+const wager = finalTrips.trips;
+byId('trips-result').textContent='The variable-size model had a choice of skip, $5, $10, $20, or $40. On fresh deals it chose Trips '+percent(wager.frequency*100)+' of the time, with '+usd(wager.mean_stake)+' wagered per hand. The paired change versus forcing its own Trips decision off was '+signed(wager.effect.mean)+' ± '+usd(wager.effect.ci)+' per hand.';
+const matched = [42,137].map(seed=>{
+  const interval=bench.architecture?.[seed];
+  if (interval) return signed(interval.mean)+' ± '+usd(interval.ci);
+  const raw=bench.rows.find(row=>row.name==='card-id-'+seed), structured=bench.rows.find(row=>row.name==='rank-suit-'+seed);
+  return signed(structured.mean-raw.mean);
+});
+const resumed=bench.rows.find(row=>row.name==='continue-800k');
+const riverEstimate = best.river_upgrade;
+const riverSentence = riverEstimate ? ' Its exact-river component changed mean profit by '+signed(riverEstimate.mean)+' ± '+usd(riverEstimate.ci)+' per hand.' : '';
+byId('recommendation').textContent='Rank-and-suit PPO changed mean profit by '+matched.join(' and ')+' per hand on the two matched training seeds. Continuing the original policy changed it by '+signed(resumed.versus_incumbent.mean)+' per hand (paired 95% interval '+signed(resumed.versus_incumbent.mean-resumed.versus_incumbent.ci)+' to '+signed(resumed.versus_incumbent.mean+resumed.versus_incumbent.ci)+'). Use '+displayName(best.name)+' as the next benchmark.'+riverSentence+' To improve earlier streets, compare PPO with a flop rollout benchmark and test additional training seeds.';
+const c = data.casino;
+byId('casino-note').textContent=n(c.sessions)+' matched test sessions per rule · up to '+n(c.horizon)+' hands · target '+usd(c.target,0)+' · floor '+usd(c.floor,0)+' · dynamic policy fitted on '+n(c.fit_hands)+' separate hands.';
+const sessionSummaries=[0,1].map(fee=>{
+  const rows=c.rows.filter(row=>row.fee===fee);
+  const dynamic=rows.find(row=>row.policy==='Dynamic policy');
+  return 'with '+usd(fee,0)+' fee, target '+percent(dynamic.target_pct)+', floor '+percent(dynamic.floor_pct)+', mean net '+signed(dynamic.mean_net);
+});
+byId('casino-interpretation').textContent='The dynamic cash-out policy was fitted to maximize target hits minus floor hits. On the held-out trips it scored '+sessionSummaries.join(' and ')+'. If the objective is average dollars and every offered wager has negative expected value, leaving immediately preserves the $1,000.';
+function showSessions(){
+  const table=byId('sessions'), rows=c.rows.filter(row=>row.fee===Number(byId('fee').value));
+  table.replaceChildren();
+  fillTable(table,['Rule','Mean net','Target hit','Floor hit','Worst 5%','Hands','Target − floor'],rows.map(row=>[
+    row.policy,signed(row.mean_net),percent(row.target_pct),percent(row.floor_pct),signed(row.worst_5pct_mean_net),row.mean_hands.toFixed(1),(row.objective*100).toFixed(1)+' pp'
+  ]),rows.indexOf(rows.reduce((a,b)=>a.objective>=b.objective?a:b)));
+  const dynamic=rows.find(row=>row.policy==='Dynamic policy'), total=dynamic.wager_counts.reduce((a,b)=>a+b,0);
+  const mix=c.wagers.map(([ante,multiple],i)=>dynamic.wager_counts[i]>0?usd(ante,0)+' Ante / '+multiple+'× Trips '+percent(100*dynamic.wager_counts[i]/total):null).filter(Boolean);
+  byId('dynamic-mix').textContent=mix.length?'Dynamic policy wager mix · '+mix.join(' · '):'Dynamic policy walked away without a wager.';
+}
+byId('fee').onchange=showSessions;
+showSessions();
+const stronger = data.structured_sessions;
+if (stronger) {
+  fillTable(byId('historical-sessions'),['Rule','800k net','Rank/suit net','800k ahead','Rank/suit ahead'],
+    data.historical_sessions.map((row,i)=>[row.policy,signed(Number(row.mean_net)),
+      signed(Number(stronger[i].mean_net)),percent(row.ahead_pct),percent(stronger[i].ahead_pct)]));
+} else {
+  fillTable(byId('historical-sessions'),['Rule','800k net','Ahead','Worst 5%','Mean hands'],data.historical_sessions.map(row=>[
+    row.policy,signed(Number(row.mean_net)),percent(row.ahead_pct),signed(Number(row.worst_5pct_mean_net)),Number(row.mean_hands).toFixed(1)
+  ]));
+}
+function option(select,value,text){select.add(new Option(text,value));}
+const groups = {
+  architecture: run=>/Card ID|Ranks \+ suits · seed/.test(run.name),
+  continuation: run=>/Continue|Original 1M · Trips off/.test(run.name),
+  trips: run=>/optional Trips sizes|skip or \$10/.test(run.name),
+};
+function drawCurve(){
+  const visible=runs.filter(run=>groups[byId('group').value](run) && run.frames.some(frame=>frame.score));
+  const canvas=byId('curve'), width=canvas.clientWidth, height=250, dpr=window.devicePixelRatio||1;
+  canvas.width=width*dpr; canvas.height=height*dpr;
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr); ctx.font='12px system-ui';
+  const palette=['#14634d','#886229','#466da3','#894d82'];
+  const points=visible.flatMap(run=>run.frames.filter(frame=>frame.score));
+  const baseline=points[0]?.score.baseline;
+  const min=Math.floor(Math.min(-1,baseline,...points.map(frame=>frame.score.mean)));
+  const max=Math.ceil(Math.max(0,baseline,...points.map(frame=>frame.score.mean)));
+  const last=Math.max(...points.map(frame=>frame.step));
+  const x=step=>50+(width-74)*step/last, y=value=>20+185*(max-value)/(max-min);
+  for (let value=max;value>=min;value-=Math.ceil((max-min)/5)){
+    ctx.strokeStyle='#dce2d8';ctx.beginPath();ctx.moveTo(50,y(value));ctx.lineTo(width-24,y(value));ctx.stroke();
+    ctx.fillStyle='#4c5e56';ctx.fillText(usd(value,0),5,y(value)+4);
+  }
+  ctx.strokeStyle='#626f66';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(50,y(baseline));ctx.lineTo(width-24,y(baseline));ctx.stroke();ctx.setLineDash([]);
+  [0,last/2,last].forEach(step=>{
+    const label=step>=1000000?(step/1000000)+'M':step?(step/1000)+'k':'0';
+    ctx.fillText(label,x(step)-ctx.measureText(label).width/2,224);
+  });
+  ctx.fillText('Training decisions',width/2-48,244);
+  const legend=byId('legend');legend.replaceChildren();
+  visible.forEach((run,i)=>{
+    const frames=run.frames.filter(frame=>frame.score), color=palette[i];
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+    frames.forEach((frame,j)=>j?ctx.lineTo(x(frame.step),y(frame.score.mean)):ctx.moveTo(x(frame.step),y(frame.score.mean)));
+    ctx.stroke();
+    ctx.fillStyle=color;frames.forEach(frame=>{ctx.beginPath();ctx.arc(x(frame.step),y(frame.score.mean),3,0,Math.PI*2);ctx.fill();});
+    const item=document.createElement('span');item.style.color=color;item.textContent=run.name+' · ';legend.append(item);
+  });
+  legend.append('Dashed line: always 4×');
+}
+byId('group').onchange=drawCurve;
+window.addEventListener('resize',drawCurve);
+drawCurve();
+const replayRun=byId('run'), checkpoint=byId('checkpoint'), deal=byId('deal');
+let position=0;
+runs.forEach((run,i)=>option(replayRun,i,run.name));
+for(let i=0;i<8;i++)option(deal,i,'Hand '+(i+1));
+function showCards(element, values){
+  element.replaceChildren();
+  values.forEach(id=>{
+    const card=document.createElement('span'), suit=(id-1)%4;
+    card.className='card '+(!id?'empty':suit===1||suit===3?'red':'');
+    card.textContent=id?('23456789TJQKA'[Math.floor((id-1)/4)].replace('T','10')+'♠♥♣♦'[suit]):'·';
+    if(!id)card.setAttribute('aria-label','Unrevealed');
+    element.append(card);
+  });
+}
+function showHand(){
+  const run=runs[Number(replayRun.value)], frame=run.frames[Number(checkpoint.value)], hand=frame.hands[Number(deal.value)];
+  const before=hand.decisions[0].cards[0]===4, stages=before?[4,1,2,3]:[1,2,3], stage=stages[position];
+  const decision=hand.decisions.find(item=>item.cards[0]===stage);
+  const amounts=frame.trips_amounts ?? (before?[10]:[]);
+  const names=[stage===3?'Fold':'Check','Play 1×','Play 2×','Play 3×','Play 4×','Skip Trips',...amounts.map(value=>'Trips '+usd(value,0))];
+  const last=hand.decisions.at(-1);
+  showCards(byId('hole'),stage===4?[0,0]:hand.decisions.find(item=>item.cards[0]===1).cards.slice(1,3));
+  showCards(byId('board'),decision?decision.cards.slice(3):hand.board.map((id,i)=>i<(stage===2?3:5)?id:0));
+  byId('decision').textContent=['','Preflop','Flop','Turn and river','Before the deal'][stage]+' · '+(decision?'Agent chooses '+names[decision.action]:names[last.action]+' already committed');
+  byId('previous').disabled=position===0; byId('next').disabled=position===stages.length-1;
+  byId('profit').textContent=byId('next').disabled?'Hand net '+signed(hand.profit):'';
+  const actions=byId('actions'); actions.replaceChildren();
+  decision?.probs.forEach((p,i)=>{
+    if(p<=0)return;
+    const row=document.createElement('div'), label=document.createElement('span'), bar=document.createElement('span'), fill=document.createElement('b'), value=document.createElement('output');
+    row.className='action-row';bar.className='bar';label.textContent=names[i];value.textContent=percent(100*p);
+    fill.style.width=100*p+'%';bar.append(fill);row.append(label,bar,value);actions.append(row);
+  });
+}
+function changeRun(){
+  const run=runs[Number(replayRun.value)];checkpoint.replaceChildren();
+  run.frames.forEach((frame,i)=>option(checkpoint,i,n(frame.step)+' decisions'));
+  checkpoint.selectedIndex=run.frames.length-1;position=0;
+  byId('replay-link').href=run.link;
+  showHand();
+}
+replayRun.onchange=changeRun; checkpoint.onchange=deal.onchange=()=>{position=0;showHand();};
+byId('next').onclick=()=>{position++;showHand();}; byId('previous').onclick=()=>{position--;showHand();};
+changeRun();
+const commandItems = [
+  ['Set up Python 3.11 if needed', 'py -3.11 -m venv build/rl-env\n& .\\build\\rl-env\\Scripts\\python.exe -m pip install pybind11==3.1.0 gymnasium==1.4.0 sb3-contrib==2.9.2 torch==2.15.0'],
+  ['Build the native engine and set the Python path', `$rlPython = "$PWD/build/rl-env/Scripts/python.exe"
+$pybindDir = & $rlPython -m pybind11 --cmakedir
+cmake -S . -B build/native-experiments -G "Visual Studio 17 2022" -A x64 -DUTH_BUILD_PYTHON=ON -DPYBIND11_FINDPYTHON=ON "-DPython_EXECUTABLE=$rlPython" "-Dpybind11_DIR=$pybindDir"
+cmake --build build/native-experiments --config Release --parallel 4
+$env:PYTHONPATH = "$PWD/build/native-experiments/Release"`],
+  ['Rebuild the ancestor checkpoint if needed', '& $rlPython rl/train.py --device cpu --tables 8 --steps 1000000 --seed 42 --checkpoints 10000 25000 50000 100000 200000 400000 600000 800000 1000000 --checkpoint build/cpu-eight-tables/policy --replay build/cpu-eight-tables/replay.html'],
+  ['Run the six experiments', '& $rlPython -u rl/experiment_suite.py --jobs 6 --output build/overnight-repeat'],
+  ['Benchmark on fresh deals', '& $rlPython -u rl/benchmark.py --suite build/overnight-repeat --hands '+bench.hands],
+  ['Run the two casino fee scenarios', '& $rlPython -u rl/casino_experiment.py build/cpu-eight-tables/policy-800000.zip --sessions '+c.sessions+' --fit-hands '+c.fit_hands+' --horizon '+c.horizon+' --output build/overnight-repeat/casino.json'],
+  ['Reproduce the earlier fixed-threshold simulation', '& $rlPython -u rl/sessions.py build/cpu-eight-tables/policy-800000.zip --bankroll 1000 --sessions 5000 --output build/session-1000-comparison.csv'],
+  ['Replay those sessions with the rank-and-suit model', '& $rlPython -u rl/sessions.py build/overnight-repeat/rank-suit-137/policy.zip --bankroll 1000 --sessions 5000 --output build/overnight-repeat/structured-session-1000.csv'],
+  ['Build and open the report', '& $rlPython rl/experiment_report.py --suite build/overnight-repeat\nStart-Process build/overnight-repeat/report.html'],
+  ['Open an individual run', 'Start-Process build/overnight-repeat/rank-suit-42/replay.html'],
+];
+for(const [title,command] of commandItems){
+  const sub=document.createElement('h3'), pre=document.createElement('pre'), btn=document.createElement('button');
+  sub.textContent=title;pre.textContent=command;btn.textContent='Copy command';
+  btn.onclick=async()=>{
+    try {await navigator.clipboard.writeText(command);btn.textContent='Copied';}
+    catch {const range=document.createRange();range.selectNodeContents(pre);const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);btn.textContent='Selected for copying';}
+  };
+  byId('command-list').append(sub,pre,btn);
+}
+</script>
+</body>
+</html>

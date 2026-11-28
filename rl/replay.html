@@ -4,18 +4,64 @@
 <style>
 *{box-sizing:border-box}body{background:#f6f4ee;color:#182c26;font:16px/1.5 system-ui;margin:0}main{max-width:840px;margin:5vh auto;padding:22px}h1{font:normal clamp(32px,6vw,52px) Georgia;margin:0}header p{margin:4px 0 24px}label,button,select{font:inherit}button,select{border:1px solid #aaa99e;border-radius:5px;background:white;color:inherit;padding:6px 10px}button{cursor:pointer}button:disabled{opacity:.45}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}.table{background:#124b3c;color:#fff;border-radius:14px;padding:20px 24px;margin:18px 0}.cards{display:flex;gap:6px;min-height:52px;margin:5px 0 13px}.card{display:grid;place-items:center;font:bold clamp(17px,3vw,24px) Georgia;width:48px;background:#fffdf7;color:#172b25;border-radius:5px}.red{color:#a82d39}.empty{background:#28604f;color:#bad1c5}.metric{margin-inline-start:auto}input{flex:1;min-width:100px;accent-color:#18624b}.odds{display:grid;grid-template-columns:6em minmax(40px,1fr) 4em;align-items:center;gap:8px;margin:6px 0}.track{background:#dddcd5;height:8px;border-radius:8px}.fill{height:100%;background:#247757;border-radius:inherit}h2{font-size:1.1rem;margin:18px 0 8px}output{font-variant-numeric:tabular-nums}
 </style>
-<main><header><h1>Policy replay</h1><p>UTH-02 · $10 ante · Trips off · Same eight deals at every checkpoint</p></header>
+<main><header><h1>Policy replay</h1><p id="setting">UTH-02 · $10 ante · Trips off · Same eight deals at every checkpoint</p></header>
+<section id="scores" hidden><h2>Mean net dollars per hand</h2>
+<canvas id="curve" width="760" height="240" style="width:100%;height:auto" role="img" aria-label="Held-out mean profit by training checkpoint"></canvas>
+<p id="score"></p></section>
 <div class="row"><label for="sample">Hand</label><select id="sample"></select><strong class="metric" id="step"></strong></div>
+<p id="hand-count" hidden></p>
 <div class="row"><button id="play">Play training</button><input id="timeline" aria-label="Training checkpoint" type="range" min="0" value="0"></div>
 <section class="table"><div>Hole cards</div><div class="cards" id="hole"></div><div>Community cards</div><div class="cards" id="board"></div>
 <div class="row"><strong id="street"></strong><span id="choice"></span></div></section>
 <div class="row"><button id="prev">Previous street</button><button id="next">Next street</button><output class="metric" id="result"></output></div>
-<h2 id="probability-title">Policy action probabilities</h2><p id="probability-note">How often the policy would choose each legal action from this position.</p><div id="odds"></div></main>
+<h2 id="probability-title">Policy action probabilities</h2><p id="probability-note">How often the policy would choose each legal action from this position.</p><div id="odds"></div>
+<details id="observation">
+  <summary>What the agent sees</summary>
+  <p id="legal-moves"></p>
+  <p id="encoded-cards"></p>
+  <p>The observation contains the street, two hole-card slots, and five board-card slots. A zero card slot means it is still hidden. Dealer cards are absent. The legal-action mask controls what the policy can choose.</p>
+</details></main>
 <script>
 const frames = /* RECORDING */[];
 const el = id => document.getElementById(id);
 const timeline = el('timeline'), sample = el('sample');
 let street = 0, timer;
+const dollars = value => new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', signDisplay:'exceptZero', minimumFractionDigits:3}).format(value);
+function drawScores(selected) {
+  if (!selected.score) return;
+  el('scores').hidden = false;
+  const {mean, baseline, hands, delta, ci} = selected.score;
+  el('score').textContent = `${hands.toLocaleString()} paired hands · Agent ${dollars(mean)}/hand · Always 4× ${dollars(baseline)}/hand · Difference ${dollars(delta)} (95% interval ${dollars(delta-ci)} to ${dollars(delta+ci)})`;
+  if (selected.score.trips_rate !== undefined) {
+    const avgStake = selected.score.mean_trips_stake ?? selected.score.trips_rate * 10;
+    el('score').textContent += ` · Trips chosen ${(100*selected.score.trips_rate).toFixed(0)}% · Mean Trips stake ${dollars(avgStake)}/hand · Same policy skipping Trips ${dollars(selected.score.without_trips)}/hand`;
+  }
+  const chart = el('curve').getContext('2d');
+  const values = frames.map(frame => frame.score.mean);
+  const low = Math.min(0, baseline, ...values)-0.05, high = Math.max(0, baseline, ...values)+0.05;
+  const x = step => 82 + 585*Math.log10(1+step/1000)/Math.max(1,Math.log10(1+frames.at(-1).step/1000));
+  const y = value => 18 + 170*(high-value)/(high-low);
+  chart.clearRect(0,0,760,240);
+  chart.font = '13px system-ui';
+  for (const [value, label] of [[0, '$0'], [baseline, 'Always 4×']]) {
+    chart.strokeStyle = '#a3a497';
+    chart.beginPath(); chart.moveTo(82,y(value)); chart.lineTo(670,y(value)); chart.stroke();
+    chart.fillStyle = '#182c26'; chart.fillText(label,5,y(value)+4);
+  }
+  chart.strokeStyle = '#18624b'; chart.lineWidth = 2;
+  chart.beginPath();
+  frames.forEach((frame, i) => i ? chart.lineTo(x(frame.step),y(values[i])) : chart.moveTo(x(frame.step),y(values[i])));
+  chart.stroke(); chart.lineWidth = 1;
+  chart.fillStyle = '#18624b';
+  frames.forEach((frame, i) => {
+    chart.beginPath(); chart.arc(x(frame.step),y(values[i]),frame===selected?6:3,0,2*Math.PI); chart.fill();
+  });
+  chart.fillStyle = '#182c26';
+  for (const step of [0,10000,100000,1000000]) {
+    if (step <= frames.at(-1).step) chart.fillText(step.toLocaleString(),x(step),208);
+  }
+  chart.fillText('Training decisions (log-spaced)', 265,232);
+}
 function card(n) {
   if (!n) return '<span class="card empty" aria-label="Unrevealed">·</span>';
   const rank = '23456789TJQKA'[Math.floor((n-1)/4)].replace('T','10');
@@ -24,20 +70,35 @@ function card(n) {
 }
 function draw() {
   const frame = frames[Number(timeline.value)], hand = frame.hands[sample.selectedIndex];
-  const lastStreet = hand.board ? 2 : hand.decisions.length-1;
+  drawScores(frame);
+  const hasTrips = hand.decisions[0].cards[0] === 4;
+  const stages = hasTrips ? [4,1,2,3] : [1,2,3];
+  const lastStreet = hand.board ? stages.length-1 : hand.decisions.length-1;
   street = Math.min(street, lastStreet);
-  const d = hand.decisions[street], names = [street===2?'Fold':'Check','Play 1×','Play 2×','Play 3×','Play 4×'];
-  const board = d ? d.cards.slice(3) : hand.board.map((cardId, i) => i < (street === 1 ? 3 : 5) ? cardId : 0);
-  el('step').textContent = frame.step.toLocaleString()+' training steps';
-  el('hole').innerHTML = hand.decisions[0].cards.slice(1,3).map(card).join('');
+  const stage = stages[street], d = hand.decisions.find(decision => decision.cards[0] === stage);
+  const amounts = frame.trips_amounts ?? (hasTrips ? [10] : []);
+  const names = [stage===3?'Fold':'Check','Play 1×','Play 2×','Play 3×','Play 4×','Skip Trips',
+                 ...amounts.map(amount => `Trips $${amount.toLocaleString()}`)];
+  const board = d ? d.cards.slice(3) : hand.board.map((cardId, i) => i < (stage === 2 ? 3 : 5) ? cardId : 0);
+  const hole = stage === 4 ? [0,0] : hand.decisions.find(decision => decision.cards[0] === 1).cards.slice(1,3);
+  el('setting').textContent = 'UTH-02 · $10 ante · ' + (hasTrips ? 'Trips sizing enabled' : 'Trips off') + ' · Same eight deals at every checkpoint';
+  el('step').textContent = frame.step.toLocaleString()+' training decisions';
+  el('hand-count').hidden = frame.completed_hands === undefined;
+  if (!el('hand-count').hidden)
+    el('hand-count').textContent = frame.completed_hands.toLocaleString()+' completed training hands in this run';
+  el('hole').innerHTML = hole.map(card).join('');
   el('board').innerHTML = board.map(card).join('');
-  el('street').textContent = ['Preflop','Flop','Turn and river'][street];
+  el('street').textContent = ['', 'Preflop', 'Flop', 'Turn and river', 'Before the deal'][stage];
   const committed = hand.decisions[hand.decisions.length-1].action;
   el('choice').textContent = d ? 'Agent chooses '+names[d.action] : names[committed]+' already committed';
   el('prev').disabled = street===0; el('next').disabled = street===lastStreet;
   el('result').textContent = el('next').disabled ? 'Hand net '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(hand.profit) : '';
   el('probability-title').hidden = el('probability-note').hidden = !d;
-  el('odds').innerHTML = d ? d.probs.map((p,i)=>p>0 ? '<div class="odds"><span>'+names[i]+'</span><div class="track"><div class="fill" style="width:'+100*p+'%"></div></div><output>'+(100*p).toFixed(1)+'%</output></div>' : '').join('') : '';
+  el('observation').hidden = !d;
+  const legal = d ? (d.legal ?? d.probs.map(p=>p>0)) : [];
+  el('legal-moves').textContent = d ? 'Legal moves · '+names.filter((_,i)=>legal[i]).join(', ') : '';
+  el('encoded-cards').textContent = d ? 'Raw observation · ['+d.cards.join(', ')+']' : '';
+  el('odds').innerHTML = d ? d.probs.map((p,i)=>legal[i] ? '<div class="odds"><span>'+names[i]+'</span><div class="track"><div class="fill" style="width:'+100*p+'%"></div></div><output>'+(100*p).toFixed(1)+'%</output></div>' : '').join('') : '';
 }
 function stop(){clearInterval(timer);timer=null;el('play').textContent='Play training'}
 el('prev').onclick=()=>{street--;draw()};el('next').onclick=()=>{street++;draw()};
@@ -48,5 +109,5 @@ el('play').onclick=()=>{
   draw();el('play').textContent='Pause';
   timer=setInterval(()=>{timeline.value=Number(timeline.value)+1;draw();if(+timeline.value===frames.length-1)stop()},900);
 };
-if(frames.length){frames[0].hands.forEach((_,i)=>sample.add(new Option(String(i+1))));timeline.max=frames.length-1;el('play').disabled=frames.length<2;draw()}
+if(frames.length){frames[0].hands.forEach((_,i)=>sample.add(new Option(String(i+1))));timeline.max=frames.length-1;timeline.value=frames[0].score ? timeline.max : 0;el('play').disabled=frames.length<2;draw()}
 </script></html>
