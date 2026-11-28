@@ -7,12 +7,12 @@
 class BettingStrategy
 {
 public:
-    std::string name = "BettingStrategy";
+    virtual ~BettingStrategy() = default;
     virtual int makePreflopDecision() = 0;
     virtual int makeFlopDecision(CardVec &community_cards) = 0;
     virtual int makeTurnAndRiverDecision(CardVec &community_cards) = 0;
     void setHoleCards(CardVec &hole_cards);
-    std::string getStrategyName();
+    virtual std::string getStrategyName() const = 0;
 
 protected:
     CardVec hole_cards_;
@@ -25,7 +25,7 @@ class StandardStrategy : public BettingStrategy
 {
 
 public:
-    std::string name = "StandardStrategy";
+    std::string getStrategyName() const override { return "StandardStrategy"; }
     int makePreflopDecision() override;
     int makeFlopDecision(CardVec &community_cards) override;
     int makeTurnAndRiverDecision(CardVec &community_cards) override;
@@ -39,7 +39,7 @@ class RandomStrategy : public BettingStrategy
 {
 
 public:
-    std::string name = "RandomStrategy";
+    std::string getStrategyName() const override { return "RandomStrategy"; }
     int makePreflopDecision() override;
     int makeFlopDecision(CardVec &community_cards) override;
     int makeTurnAndRiverDecision(CardVec &community_cards) override;

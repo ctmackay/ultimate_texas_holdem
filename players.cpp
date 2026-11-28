@@ -1,4 +1,5 @@
 #include "players.h"
+#include "console_input.h"
 #include <iostream>
 
 void Player::showHoleCards()
@@ -8,7 +9,7 @@ void Player::showHoleCards()
 
 Dealer::Dealer()
 {
-    std::cout << "dealer created";
+
 }
 
 void Dealer::resetAfterRoundEnd()
@@ -57,7 +58,7 @@ void Gambler::prompt_predeal()
             // that means they will bet
             // eg. bet chance of 90%, and number is 0-90, then they will bet.
             // uniform random shuld make this work.
-            auto random_choice = generateRandomInteger(0, 100, 1);
+            auto random_choice = generateRandomInteger(0, 99, 1);
             if (random_choice < probability_player_will_bet_trips_)
             {
                 trips_ = trips_fixed_amount_;
@@ -70,7 +71,7 @@ void Gambler::prompt_predeal()
         }
         case TripsStrategy::OCCASSIONALLY_RANDOM:
         {
-            auto random_choice = generateRandomInteger(0, 100, 1);
+            auto random_choice = generateRandomInteger(0, 99, 1);
             if (random_choice < probability_player_will_bet_trips_)
             {
                 trips_ = generateRandomInteger(0, 100, 5);
@@ -85,16 +86,17 @@ void Gambler::prompt_predeal()
     }
     else
     {
-        std::cout << "Add ante and blind (min 5, max 100): ";
-        std::cin >> ante_and_blind;
-
-        std::cout << "Insert trips (optional, 0 for no trips): ";
-        std::cin >> trips_;
+        ante_and_blind = readAmount("Ante and blind each (5-100): ", [this](int n) {
+            return n >= 5 && n <= 100 && 6 * n <= wallet_;
+        });
+        trips_ = readAmount("Trips (0-100, leave enough for a 4x play): ", [&](int n) {
+            return n >= 0 && n <= 100 && 6 * ante_and_blind + n <= wallet_;
+        });
     }
 
     blind_ = ante_and_blind;
     ante_ = ante_and_blind;
-    std::cout << name_ << " blind and ante: " << ante_and_blind
+    if (!simulation_mode_) std::cout << name_ << " blind and ante: " << ante_and_blind
               << " and trips: " << trips_ << std::endl;
 
     int total_spent_predeal = ante_and_blind * 2 + trips_;
@@ -114,28 +116,16 @@ void Gambler::prompt_preflop()
     else
     {
         showHoleCards();
-        while (multiplier != 0 && multiplier != 3 && multiplier != 4)
-        {
-            std::cout << "enter preflop multipler (0x, 3x, or 4x): ";
-            std::cin >> multiplier;
-        }
+        multiplier = readAmount("Preflop (0, 3, 4): ", [](int n) { return n == 0 || n == 3 || n == 4; });
     }
-    bet_ = multiplier * blind_;
-    if (bet_ != 0)
-    {
-        bet_in_state_ = RoundState::PREFLOP;
-        bet_on_preflop_++;
-    }
-    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in preflop phase" << std::endl;
-
-    wallet_ -= bet_;
+    commitPlay(RoundState::PREFLOP, multiplier);
 }
 
 void Gambler::prompt_flop(CardVec &community_cards)
 {
     if (bet_in_state_ != RoundState::NONE)
     {
-        std::cout << name_ << " already bet in round " << getRoundName(bet_in_state_) << " skipping turn" << std::endl;
+        if (!simulation_mode_) std::cout << name_ << " already bet in round " << getRoundName(bet_in_state_) << " skipping turn" << std::endl;
         return;
     }
     int multiplier = -1;
@@ -147,27 +137,16 @@ void Gambler::prompt_flop(CardVec &community_cards)
     {
         printCardVec(community_cards);
         showHoleCards();
-        while (multiplier != 0 && multiplier != 2)
-        {
-            std::cout << "enter bet multipler (0x, 2x): ";
-            std::cin >> multiplier;
-        }
+        multiplier = readAmount("Flop (0, 2): ", [](int n) { return n == 0 || n == 2; });
     }
-    bet_ = multiplier * blind_;
-    if (bet_ != 0)
-    {
-        bet_in_state_ = RoundState::FLOP;
-        bet_on_flop_++;
-    }
-    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in flop phase" << std::endl;
-    wallet_ -= bet_;
+    commitPlay(RoundState::FLOP, multiplier);
 }
 
 void Gambler::prompt_turn_and_river(CardVec &community_cards)
 {
     if (bet_in_state_ != RoundState::NONE)
     {
-        std::cout << name_ << " already bet in round " << getRoundName(bet_in_state_) << " skipping turn" << std::endl;
+        if (!simulation_mode_) std::cout << name_ << " already bet in round " << getRoundName(bet_in_state_) << " skipping turn" << std::endl;
         return;
     }
 
@@ -175,28 +154,43 @@ void Gambler::prompt_turn_and_river(CardVec &community_cards)
     // 0x, 1x
     if (simulation_mode_)
     {
-        std::cout << "sim mode";
+
         multiplier = betting_strategy_->makeTurnAndRiverDecision(community_cards);
     }
     else
     {
         showHoleCards();
-        while (multiplier != 0 && multiplier != 1)
-        {
-            std::cout << "fold or bet 1x? (0, 1): ";
-            std::cin >> multiplier;
-        }
+        multiplier = readAmount("River (0 fold, 1 play): ", [](int n) { return n == 0 || n == 1; });
     }
-    bet_ = multiplier * blind_;
+    commitPlay(RoundState::TURN_AND_RIVER, multiplier);
+}
+void Gambler::commitPlay(RoundState street, int multiplier)
+{
+    if (bet_in_state_ != RoundState::NONE)
+        throw std::invalid_argument("Play wager already committed");
+    bool legal = false;
+    switch (street)
+    {
+    case RoundState::PREFLOP:
+        legal = multiplier == 0 || multiplier == 3 || multiplier == 4;
+        break;
+    case RoundState::FLOP:
+        legal = multiplier == 0 || multiplier == 2;
+        break;
+    case RoundState::TURN_AND_RIVER:
+        legal = multiplier == 0 || multiplier == 1;
+        break;
+    default: break;
+    }
+    if (!legal) throw std::invalid_argument("Invalid play multiplier for this street");
+    bet_ = multiplier * ante_;
+    wallet_ -= bet_;
     if (bet_ != 0)
     {
-        bet_in_state_ = RoundState::TURN_AND_RIVER;
-        bet_on_river_++;
+        bet_in_state_ = street;
+        if (street == RoundState::PREFLOP) ++bet_on_preflop_;
+        if (street == RoundState::FLOP) ++bet_on_flop_;
+        if (street == RoundState::TURN_AND_RIVER) ++bet_on_river_;
     }
-    else
-    {
-        num_times_folded_++;
-    }
-    std::cout << name_ << " bet a " << multiplier << "x for a total bet of " << bet_ << " in turn and river phase" << std::endl;
-    wallet_ -= bet_;
+    else if (street == RoundState::TURN_AND_RIVER) ++num_times_folded_;
 }

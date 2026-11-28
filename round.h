@@ -11,7 +11,7 @@ class Round
 public:
     RoundState currentState = RoundState::PREDEAL;
     void go();
-    Round(std::shared_ptr<Deck> &deck, std::vector<std::shared_ptr<Gambler>> &players, std::shared_ptr<Dealer> &dealer);
+    Round(std::shared_ptr<Deck> &deck, std::vector<std::shared_ptr<Gambler>> &players, std::shared_ptr<Dealer> &dealer, bool externalActions = false);
     std::vector<std::shared_ptr<Card>> community_cards_;
 
 private:
@@ -23,5 +23,7 @@ private:
     void flop();
     void turnAndRiver();
     void showdown();
-    void payout(std::shared_ptr<Player> &player, int ante, int blind, int bet);
+    bool externalActions_;
+    bool verbose_;
+    void dealBoard(int count);
 };

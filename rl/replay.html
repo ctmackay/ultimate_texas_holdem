@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policy replay · Ultimate Texas Hold’em</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f4ee;color:#182c26;font:16px/1.5 system-ui;margin:0}main{max-width:840px;margin:5vh auto;padding:22px}h1{font:normal clamp(32px,6vw,52px) Georgia;margin:0}header p{margin:4px 0 24px}label,button,select{font:inherit}button,select{border:1px solid #aaa99e;border-radius:5px;background:white;color:inherit;padding:6px 10px}button{cursor:pointer}button:disabled{opacity:.45}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}.table{background:#124b3c;color:#fff;border-radius:14px;padding:20px 24px;margin:18px 0}.cards{display:flex;gap:6px;min-height:52px;margin:5px 0 13px}.card{display:grid;place-items:center;font:bold clamp(17px,3vw,24px) Georgia;width:48px;background:#fffdf7;color:#172b25;border-radius:5px}.red{color:#a82d39}.empty{background:#28604f;color:#bad1c5}.metric{margin-inline-start:auto}input{flex:1;min-width:100px;accent-color:#18624b}.odds{display:grid;grid-template-columns:6em minmax(40px,1fr) 4em;align-items:center;gap:8px;margin:6px 0}.track{background:#dddcd5;height:8px;border-radius:8px}.fill{height:100%;background:#247757;border-radius:inherit}h2{font-size:1.1rem;margin:18px 0 8px}output{font-variant-numeric:tabular-nums}
+</style>
+<main><header><h1>Policy replay</h1><p>UTH-02 · $10 ante · Trips off · Same eight deals at every checkpoint</p></header>
+<div class="row"><label for="sample">Hand</label><select id="sample"></select><strong class="metric" id="step"></strong></div>
+<div class="row"><button id="play">Play training</button><input id="timeline" aria-label="Training checkpoint" type="range" min="0" value="0"></div>
+<section class="table"><div>Hole cards</div><div class="cards" id="hole"></div><div>Community cards</div><div class="cards" id="board"></div>
+<div class="row"><strong id="street"></strong><span id="choice"></span></div></section>
+<div class="row"><button id="prev">Previous street</button><button id="next">Next street</button><output class="metric" id="result"></output></div>
+<h2 id="probability-title">Policy action probabilities</h2><p id="probability-note">How often the policy would choose each legal action from this position.</p><div id="odds"></div></main>
+<script>
+const frames = /* RECORDING */[];
+const el = id => document.getElementById(id);
+const timeline = el('timeline'), sample = el('sample');
+let street = 0, timer;
+function card(n) {
+  if (!n) return '<span class="card empty" aria-label="Unrevealed">·</span>';
+  const rank = '23456789TJQKA'[Math.floor((n-1)/4)].replace('T','10');
+  const suit = (n-1)%4;
+  return '<span class="card '+([1,3].includes(suit)?'red':'')+'">'+rank+'♠♥♣♦'[suit]+'</span>';
+}
+function draw() {
+  const frame = frames[Number(timeline.value)], hand = frame.hands[sample.selectedIndex];
+  const lastStreet = hand.board ? 2 : hand.decisions.length-1;
+  street = Math.min(street, lastStreet);
+  const d = hand.decisions[street], names = [street===2?'Fold':'Check','Play 1×','Play 2×','Play 3×','Play 4×'];
+  const board = d ? d.cards.slice(3) : hand.board.map((cardId, i) => i < (street === 1 ? 3 : 5) ? cardId : 0);
+  el('step').textContent = frame.step.toLocaleString()+' training steps';
+  el('hole').innerHTML = hand.decisions[0].cards.slice(1,3).map(card).join('');
+  el('board').innerHTML = board.map(card).join('');
+  el('street').textContent = ['Preflop','Flop','Turn and river'][street];
+  const committed = hand.decisions[hand.decisions.length-1].action;
+  el('choice').textContent = d ? 'Agent chooses '+names[d.action] : names[committed]+' already committed';
+  el('prev').disabled = street===0; el('next').disabled = street===lastStreet;
+  el('result').textContent = el('next').disabled ? 'Hand net '+new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(hand.profit) : '';
+  el('probability-title').hidden = el('probability-note').hidden = !d;
+  el('odds').innerHTML = d ? d.probs.map((p,i)=>p>0 ? '<div class="odds"><span>'+names[i]+'</span><div class="track"><div class="fill" style="width:'+100*p+'%"></div></div><output>'+(100*p).toFixed(1)+'%</output></div>' : '').join('') : '';
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Play training'}
+el('prev').onclick=()=>{street--;draw()};el('next').onclick=()=>{street++;draw()};
+timeline.oninput=()=>{stop();draw()};sample.onchange=()=>{street=0;draw()};
+el('play').onclick=()=>{
+  if(timer){stop();return}
+  if(+timeline.value===frames.length-1)timeline.value=0;
+  draw();el('play').textContent='Pause';
+  timer=setInterval(()=>{timeline.value=Number(timeline.value)+1;draw();if(+timeline.value===frames.length-1)stop()},900);
+};
+if(frames.length){frames[0].hands.forEach((_,i)=>sample.add(new Option(String(i+1))));timeline.max=frames.length-1;el('play').disabled=frames.length<2;draw()}
+</script></html>

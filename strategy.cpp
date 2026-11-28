@@ -43,14 +43,11 @@ void BettingStrategy::setHoleCards(CardVec &hole_cards)
 {
     hole_cards_ = hole_cards;
 }
-std::string BettingStrategy::getStrategyName()
-{
-    return name;
-}
+
 
 int StandardStrategy::makePreflopDecision()
 {
-    std::cout << "making preflop decision..." << std::endl;
+
     auto c1 = hole_cards_.back();
     auto c2 = hole_cards_.front();
 
@@ -58,7 +55,7 @@ int StandardStrategy::makePreflopDecision()
     auto p2 = c2->pip_;
 
     bool is_suited = c1->suit_ == c2->suit_;
-    std::cout << p1 << p2 << is_suited << " ";
+
 
     int tmp_pip_idx_1 = pip_position_for_matrix.at(p1);
     int tmp_pip_idx_2 = pip_position_for_matrix.at(p2);
@@ -129,7 +126,7 @@ int StandardStrategy::makeTurnAndRiverDecision(CardVec &community_cards)
 
     auto combined_hand_value = evaluator_.evaluate(merged);
     // if our hand improved at all after turn and river.
-    if (combined_hand_value > board_value)
+    if (combined_hand_value > board_value || evaluator_.isRoyalFlush(board_value))
     {
         return 1;
     }

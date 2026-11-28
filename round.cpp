@@ -1,58 +1,15 @@
 #include "round.h"
+#include "settlement.h"
 #include <iostream>
 
-int blind_payout(int blind_bet, int hand_strength)
-{
-
-    // blind payout
-    // royal 500:1
-    // straight flush 50:1
-    // quads 10:1
-    // full house 3:1
-    // flush 3:2
-    // straight 1:1
-    // other: push
-
-    const std::unordered_map<int, float> blind_payout = {
-        {5, 1},
-        {6, 1.5},
-        {7, 3},
-        {8, 10},
-        {9, 50},
-        {10, 500},
-    };
-    return int(blind_bet * blind_payout.at(hand_strength));
-}
-int trips_payout(int trips_bet, int hand_strength)
-{
-
-    const std::unordered_map<int, float> trips_payout = {
-        {4, 3},
-        {5, 5},
-        {6, 6},
-        {7, 8},
-        {8, 30},
-        {9, 40},
-        {10, 50},
-    };
-
-    return trips_bet * trips_payout.at(hand_strength);
-    /*
-    ROYAL FLUSH.....................50 to 1
-    STRAIGHT FLUSH...............40 to 1
-    QUADS....................................30 to 1
-    FULL HOUSE...........................8 to 1
-    FLUSH.......................................6 to 1
-    STRAIGHT................................5 to 1
-    TRIPS......................................... 3 to 1
-    */
-}
-
-Round::Round(std::shared_ptr<Deck> &deck, std::vector<std::shared_ptr<Gambler>> &players, std::shared_ptr<Dealer> &dealer) : deck_(deck), players_(players), dealer_(dealer) {}
+Round::Round(std::shared_ptr<Deck> &deck, std::vector<std::shared_ptr<Gambler>> &players, std::shared_ptr<Dealer> &dealer, bool externalActions)
+    : deck_(deck), players_(players), dealer_(dealer), externalActions_(externalActions),
+      verbose_(!externalActions && std::any_of(players.begin(), players.end(),
+              [](const auto& p) { return !p->simulation_mode_; })) {}
 
 void Round::predeal()
 {
-    std::cout << "predeal, prompt players for initial bet" << std::endl;
+    if (verbose_) std::cout << "predeal, prompt players for initial bet" << std::endl;
     for (auto &playerPtr : players_)
     {
         playerPtr->prompt_predeal();
@@ -61,7 +18,7 @@ void Round::predeal()
 
 void Round::preflop()
 {
-    std::cout << "dealing cards." << std::endl;
+    if (verbose_) std::cout << "dealing cards." << std::endl;
     // give every player 2 cards
     for (int i = 0; i < 2; i++)
     {
@@ -75,33 +32,21 @@ void Round::preflop()
         dealer_->cards.push_back(std::move(card));
     }
 
-    std::cout << "dealer has " << std::endl;
-    dealer_->showHoleCards();
 
+    if (externalActions_) return;
     // ask players how much they want to bet.
     for (auto &playerPtr : players_)
     {
-        std::cout << playerPtr->name_ << " has :" << std::endl;
-        playerPtr->showHoleCards();
+        if (verbose_) std::cout << playerPtr->name_ << " has :" << std::endl;
+        if (verbose_) playerPtr->showHoleCards();
         playerPtr->prompt_preflop();
     }
 }
 
 void Round::flop()
 {
-    // burn one
-    deck_->burnOne();
-
-    // then draw 3 cards
-    for (int i = 0; i < 3; i++)
-    {
-        auto card = deck_->giveOne();
-        card->displayCard();
-        community_cards_.push_back(std::move(card));
-    }
-    std::cout << std::endl;
-
-    // ask players what they want to do
+    dealBoard(3);
+    if (externalActions_) return;
     for (auto &playerPtr : players_)
     {
         playerPtr->prompt_flop(community_cards_);
@@ -109,32 +54,26 @@ void Round::flop()
 }
 void Round::turnAndRiver()
 {
-    // burn one
-    deck_->burnOne();
-
-    // draw 2 for community card.
-    for (int i = 0; i < 2; i++)
-    {
-        auto card = deck_->giveOne();
-        card->displayCard();
-        community_cards_.push_back(std::move(card));
-    }
-    std::cout << std::endl;
-    std::cout << "final community cards:" << std::endl;
-    printCardVec(community_cards_);
-    std::cout << std::endl;
-
+    dealBoard(2);
+    if (externalActions_) return;
     for (auto &playerPtr : players_)
     {
         playerPtr->prompt_turn_and_river(community_cards_);
     }
 }
 
+void Round::dealBoard(int count)
+{
+    for (int i = 0; i < count; ++i)
+        community_cards_.push_back(deck_->giveOne());
+    if (verbose_) printCardVec(community_cards_);
+}
+
 void Round::showdown()
 {
     SimToOmp s;
 
-    std::cout << "showdown, players show their cards" << std::endl;
+    if (verbose_) std::cout << "showdown, players show their cards" << std::endl;
     // evaluate all the hands.
 
     // check dealers hand
@@ -142,16 +81,10 @@ void Round::showdown()
     std::vector<std::shared_ptr<Card>> all_cards;
     all_cards.insert(all_cards.end(), dealer_->cards.begin(), dealer_->cards.end());
     all_cards.insert(all_cards.end(), community_cards_.begin(), community_cards_.end());
-    std::cout << "dealer has:  " << std::endl;
+    if (verbose_) std::cout << "dealer has:  " << std::endl;
+    if (verbose_) dealer_->showHoleCards();
     auto dealer_hand_value = s.evaluate(all_cards);
-    std::cout << std::endl;
 
-    // check if dealer has pair or better.
-    bool ante_pushes = true;
-    if (s.hand_rank(dealer_hand_value) > 1)
-    {
-        ante_pushes = false;
-    }
     // check players cards
     for (auto &playerPtr : players_)
     {
@@ -160,7 +93,7 @@ void Round::showdown()
         all_cards.insert(all_cards.end(), playerPtr->cards.begin(), playerPtr->cards.end());
         all_cards.insert(all_cards.end(), community_cards_.begin(), community_cards_.end());
 
-        std::cout << playerPtr->name_ << " has:" << std::endl;
+        if (verbose_) playerPtr->showHoleCards();
 
         auto player_hand_value = s.evaluate(all_cards);
         int player_hand_rank = s.hand_rank(player_hand_value);
@@ -169,116 +102,37 @@ void Round::showdown()
             player_hand_rank = 10;
         }
 
-        int total_payout_to_player = 0;
-
-        if (playerPtr->bet_ != 0) // if player surrendered, they forfeit everything except trips.
+        const auto paid = settleHand(player_hand_value, dealer_hand_value, player_hand_rank,
+                                     playerPtr->ante_, playerPtr->blind_, playerPtr->bet_, playerPtr->trips_);
+        const double total_payout_to_player = paid.total();
+        if (playerPtr->bet_ > 0)
         {
-
-            if (player_hand_value > dealer_hand_value)
-            {
-                std::cout << playerPtr->name_ << " has beat the dealer." << std::endl;
-
-                // the ante and play bet wins (only if ante is not a push when dealer has nothing)
-                if (ante_pushes)
-                {
-                    // meaning they keep their ante, put it back in their wallet
-                    total_payout_to_player += playerPtr->ante_;
-                    std::cout << "ante push (no qualify)" << std::endl;
-                }
-                else
-                {
-                    // add ante payout to players overall pot
-                    // they keep their original ante + a payout
-                    total_payout_to_player += playerPtr->ante_ * 2;
-                    std::cout << "ante addtional pay out " << playerPtr->ante_ << std::endl;
-                }
-
-                // if player has higher than straight or better, the blind bet wins
-                // #TODO convert magic number 5 to enum
-                if (player_hand_rank >= 5)
-                {
-
-                    // they keep their original blind, plus a bonus.
-                    total_payout_to_player += playerPtr->blind_;
-                    total_payout_to_player += blind_payout(playerPtr->blind_, player_hand_rank);
-                    std::cout << "blind additional pay out " << blind_payout(playerPtr->blind_, player_hand_rank) << std::endl;
-                }
-                else
-                {
-                    // less than a straight, blind bet pushes
-                    total_payout_to_player += playerPtr->blind_;
-                    std::cout << "blind push" << std::endl;
-                }
-
-                // now add their normal bet
-                // eg if they bet 100, match them 100
-                total_payout_to_player += playerPtr->bet_ * 2;
-                std::cout << " bet paid out " << playerPtr->bet_ << std::endl;
-
-                // e.g. player has high card better than dealer.
-                // only the play bet is paid. nothing else (except trips calculated later)
-
-                playerPtr->number_wins += 1;
-            }
-            else if (player_hand_value == dealer_hand_value)
-            {
-                std::cout << playerPtr->name_ << " has tied dealer." << std::endl;
-                // everything pushes
-                // blind bet pushes
-                // pay out pushes
-                std::cout << "all push (tie)" << std::endl;
-
-                total_payout_to_player += playerPtr->blind_;
-                total_payout_to_player += playerPtr->ante_;
-                total_payout_to_player += playerPtr->bet_;
-                playerPtr->num_ties += 1;
-            }
-            else
-            {
-                std::cout << playerPtr->name_ << " has lost against the dealer." << std::endl;
-                // lose everything except checking trips.
-                playerPtr->number_losses += 1;
-            }
+            if (player_hand_value > dealer_hand_value) ++playerPtr->number_wins;
+            else if (player_hand_value == dealer_hand_value) ++playerPtr->num_ties;
+            else ++playerPtr->number_losses;
         }
-
-        // check trips
-        if (player_hand_rank > 3)
-        {
-            // #TODO check if we need to add the original trips bet, or its just the total mulitplier
-            int trips_payout_val = trips_payout(playerPtr->trips_, player_hand_rank);
-            std::cout << "trips payout" << trips_payout_val << std::endl;
-            total_payout_to_player += trips_payout_val;
-            if (trips_payout_val > 0)
-            {
-                playerPtr->num_trips_paid += 1;
-            }
-            playerPtr->num_trips_hit += 1;
-            playerPtr->trips_revenue += trips_payout_val;
-        }
-
-        // pay the player
-        int total_profit_this_round = total_payout_to_player - (playerPtr->ante_ + playerPtr->blind_ + playerPtr->bet_ + playerPtr->trips_);
-        std::cout << playerPtr->name_ << " is to be paid $" << total_payout_to_player << std::endl;
-        std::cout << playerPtr->name_ << " total profit this round: " << total_profit_this_round << std::endl;
+        if (player_hand_rank >= 4) ++playerPtr->num_trips_hit;
+        if (paid.trips > 0) ++playerPtr->num_trips_paid;
+        playerPtr->trips_revenue += paid.trips;
         playerPtr->wallet_ += total_payout_to_player;
+        if (verbose_)
+        {
+            std::cout << "Returned on ante, play, blind, trips: " << paid.ante << ", "
+                  << paid.play << ", " << paid.blind << ", " << paid.trips << '\n';
 
-        std::cout << playerPtr->name_ << " wallet balance: " << playerPtr->wallet_ << std::endl;
-
-        // resetPlayer(playerPtr);
+            const auto stake = playerPtr->ante_ + playerPtr->blind_ + playerPtr->bet_ + playerPtr->trips_;
+            std::cout << playerPtr->name_ << " total profit this round: " << total_payout_to_player - stake << '\n';
+            std::cout << playerPtr->name_ << " wallet balance: " << playerPtr->wallet_ << '\n';
+        }
         playerPtr->resetAfterRoundEnd();
     }
     dealer_->resetAfterRoundEnd();
 }
 
-void Round::payout(std::shared_ptr<Player> &player, int ante, int blind, int bet)
-{
-    std::cout << "collect chips, or pay out" << std::endl;
-}
-
 void Round::go()
 {
     auto currentStateIdx = static_cast<int>(currentState);
-    std::cout << "starting round with state " << getRoundName(currentState) << " " << currentStateIdx << std::endl;
+    if (verbose_) std::cout << "starting round with state " << getRoundName(currentState) << " " << currentStateIdx << std::endl;
 
     switch (currentState)
     {
@@ -301,7 +155,7 @@ void Round::go()
     case RoundState::PAYOUT:
         break;
     default:
-        std::cout << "nothing to do. bad case" << std::endl;
+        if (verbose_) std::cout << "nothing to do. bad case" << std::endl;
     }
 
     // move to next state;

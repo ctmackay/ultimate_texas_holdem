@@ -1,4 +1,5 @@
 #include "game.h"
+#include "console_input.h"
 #include <iostream>
 #include <memory>
 
@@ -60,13 +61,24 @@ void Game::start()
     // start new round
     for (int i = 0; i < numRounds_; i++)
     {
-        std::cout << "\nRound: " << i + 1 << std::endl;
+        if (players_.size() == 1 && !players_.front()->simulation_mode_)
+        {
+            if (players_.front()->wallet_ < 30)
+            {
+                std::cout << "Insufficient balance to fund a new hand.\n";
+                break;
+            }
+            if (i > 0 && readAmount("Next hand (1) or cash out (0)? ",
+                                    [](int n) { return n == 0 || n == 1; }) == 0)
+                break;
+        }
+        if (!players_.empty() && !players_.front()->simulation_mode_) std::cout << "\nRound: " << i + 1 << std::endl;
 
         auto deck = std::make_shared<Deck>();
-        deck->printAll();
+
         deck->shuffle();
-        std::cout << "Deck Shuffled:" << std::endl;
-        deck->printAll();
+
+
 
         auto r = std::make_shared<Round>(deck, players_, dealer);
 
@@ -89,10 +101,10 @@ void Game::start()
     }
 
     std::cout << "game finished. overall statistics: \n";
-    int casino_profit = 0;
+    double casino_profit = 0;
     for (auto &playerPtr : players_)
     {
-        int player_profit = playerPtr->wallet_ - playerPtr->initial_investment;
+        double player_profit = playerPtr->wallet_ - playerPtr->initial_investment;
         casino_profit -= player_profit;
 
         std::cout << "======================" << playerPtr->name_ << "======================" << std::endl;

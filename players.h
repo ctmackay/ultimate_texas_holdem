@@ -35,15 +35,15 @@ class Player
 {
 public:
     std::string name_;
-    int wallet_ = 0;
+    double wallet_ = 0;
     int initial_investment = 0;
     int number_wins = 0;
     int number_losses = 0;
     int num_ties = 0;
     int num_trips_hit = 0;
     int num_trips_paid = 0;
-    int total_spent_on_trips = 0;
-    int trips_revenue = 0;
+    long long total_spent_on_trips = 0;
+    double trips_revenue = 0;
     int total_spent_on_fees = 0;
 
     // player preferences.
@@ -89,6 +89,7 @@ public:
     int bad_beat_ = 0;
     bool simulation_mode_ = true;
     RoundState bet_in_state_ = RoundState::NONE;
+    void commitPlay(RoundState street, int multiplier);
     void prompt_predeal();
     void prompt_preflop();
     void prompt_flop(CardVec &community_cards);

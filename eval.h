@@ -11,6 +11,8 @@ using namespace omp;
 // Create a Hand from a card. CardIdx is an integer between 0 and 51, so that CARD = 4 * RANK + SUIT, where
 // rank ranges from 0 (deuce) to 12 (ace) and suit is from 0 (spade) to 3 (diamond).
 
+int char_to_hand_idx(char pip, char suit);
+
 class SimToOmp
 {
 public:

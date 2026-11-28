@@ -1,12 +1,26 @@
 #include "random_util.h"
 
-unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
-std::default_random_engine engine(seed);
+namespace {
+std::mt19937 deal_rng(std::random_device{}());
+std::mt19937 policy_rng(std::random_device{}());
+}
+
+void seedRandom(unsigned seed)
+{
+    deal_rng.seed(seed);
+    policy_rng.seed(seed ^ 0x9e3779b9u);
+}
+
+std::mt19937& dealEngine() { return deal_rng; }
 
 int generateRandomInteger(int min, int max, int multiple_of)
 {
-    std::uniform_int_distribution<int> distr(min, max);
-    return int(std::round((distr(engine)) / multiple_of) * multiple_of);
+    if (min < 0 || multiple_of <= 0 || max < min)
+        throw std::invalid_argument("Invalid wager range");
+    const int first = min / multiple_of + (min % multiple_of != 0);
+    const int last = max / multiple_of;
+    if (first > last) throw std::invalid_argument("No legal wager in range");
+    return std::uniform_int_distribution<int>(first, last)(policy_rng) * multiple_of;
 }
 
 void testIfRandomNumberGeneratorIsWorking(int min_val, int max_val, int multiples_of, int num_iterations)
@@ -32,14 +46,4 @@ void testIfRandomNumberGeneratorIsWorking(int min_val, int max_val, int multiple
     }
     std::cout << std::endl
               << "avg" << x * 1.0 / n << " min " << min << " Max " << max << std::endl;
-}
-
-std::default_random_engine getRandomEngine(bool make_new)
-{
-    if (make_new)
-    {
-        unsigned seed = std::chrono::system_clock::now().time_since_epoch().count() + 1;
-        return std::default_random_engine(seed);
-    }
-    return engine;
 }

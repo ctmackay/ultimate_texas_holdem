@@ -3,7 +3,7 @@
 # make clean  # remove ALL binaries and objects
 
 CC = g++
-CFLAGS = -Wall -g --std=c++17
+CFLAGS = -Wall -g -MMD -MP --std=c++17
 TARGET = main
 OBJFILES = main.o game.o strategy.o  card.o eval.o players.o random_util.o \
 			round_state.o round.o omp.o
@@ -46,3 +46,13 @@ omp.o: OMPEval/omp/HandEvaluator.cpp OMPEval/omp/HandEvaluator.h
 clean:
 	rm main.o sim
  
+
+
+.PHONY: test
+test: settlement_test
+	./settlement_test
+
+settlement_test: tests/settlement_test.cpp settlement.h eval.o card.o strategy.o random_util.o omp.o
+	$(CC) $(CFLAGS) -o $@ $(filter %.cpp %.o,$^)
+
+-include $(OBJFILES:.o=.d)
